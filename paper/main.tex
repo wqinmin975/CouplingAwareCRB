@@ -12,7 +12,7 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
-\graphicspath{{../out/fig/}}
+\graphicspath{{figures/}{../out/fig/}}
 
 \setlength{\emergencystretch}{5em}
 \renewcommand{\dbltopfraction}{0.92}
@@ -148,8 +148,8 @@ For a co-located half-wavelength array $u_{t,p}=u_{r,p}$, so the six-parameter F
 relaxed-constraint surrogate: a more optimistic absolute CRB, with $\kappa$ not guaranteed
 smaller. For the constrained bound we replace the $u_t$ column of $\widetilde J$ by the $u_r$
 column (projection onto the tangent $u_t=u_r$), form
-$F_c=(2/\sigma^2)\widetilde J_c^{\mathsf T}\widetilde J_c$ and take its Schur complement
-\eqref{eq:schur}; $\kappa_{\max}$ then changes by $+22.2\%$, $+2.6\%$, $+1.7\%$ and $0$ at
+$F_c=(2/\sigma^2)\widetilde J_c^{\mathsf T}\widetilde J_c$ and take the same Schur
+complement; $\kappa_{\max}$ then changes by $+22.2\%$, $+2.6\%$, $+1.7\%$ and $0$ at
 $0.1$, $0.25$, $0.5$ and $1$ grid steps. At $\Delta u=0$ all three sets give the same
 $\kappa_{\max}$, since the $u_t$ column is collinear with the $u_r$ one.
 
@@ -189,8 +189,9 @@ $R_2=\widetilde J_2-Q_1Q_1^{\mathsf T}\widetilde J_2$,
 S_W=\frac{2}{\sigma^{2}}\,R_2^{\mathsf T}R_2,
 \label{eq:Sproj}
 \end{equation}
-which is positive semidefinite by construction, needs no inversion and is algebraically
-\eqref{eq:schur}; projecting in the complex column space of $J_1$ would inflate $\kappa$. The
+which is positive semidefinite by construction, needs no inversion and equals the Schur
+complement above algebraically; projecting in the complex column space of $J_1$ would inflate
+$\kappa$. The
 QR complement and the inverse of the full $F$ differ by $2\times10^{-6}$ at $0.05$ grid step
 and by $10^{-9}$ away from coincidence, so what remains is floating-point noise, not
 identifiability. The pair is declared unidentifiable, $\kappa=\infty$, when
