@@ -5,7 +5,8 @@ a7_crb_mc.py — CRB 紧致性蒙特卡洛台架（对应方案 A7）
 **联合 CRB** 而不是过乐观的**解耦 CRB**——这是论文 Figure 2（耦合使解耦 CRB 乐观
 数十倍）的实验侧证据。
 
-估计器：局部最小二乘精修，初值 = 真值 + 与 CRB 同量级的扰动，路径标签固定。
+估计器：局部最小二乘精修，初值 = 真值 + 与 CRB 同量级的扰动，路径标签固定；
+两路径试验中增益相位固定为实增益（与 CRB 求值点一致）。
 因此结论适用范围需如实标注：它检验的是"给定正确初值后局部估计量的效率"，
 而非全局盲估计的 MSE；两路径场景等价于 oracle-init，用于隔离"耦合信息损失"。
 
@@ -119,10 +120,11 @@ def two_path_case(snr_db, dphi, dtau, mc, seed):
 
     errs, n_fail = [], 0
     for _ in range(mc):
-        ph1, ph2 = rng.uniform(0, 2 * np.pi, size=2)
+        # Gains held real: the FIM/CRB is evaluated at the same operating point
+        # (zero relative phase) as the Monte-Carlo trials. Randomising the phases
+        # while normalising by a fixed-phase CRB would mix phase mismatch into the
+        # ratio and violate rho_D / rho_J <= sqrt(kappa_max).
         vt = pack(paths).copy()
-        vt[4], vt[5] = 10 * np.cos(ph1), 10 * np.sin(ph1)
-        vt[10], vt[11] = np.cos(ph2), np.sin(ph2)
         y = mu(vt, 2) + np.sqrt(s2 / 2) * (rng.standard_normal(y0.shape)
                                            + 1j * rng.standard_normal(y0.shape))
         std_w = [sj[j] if np.isfinite(sj[j]) else 0.0 for j in range(4)]
