@@ -8,14 +8,17 @@ The repository contains two things:
 1. **A coupled Cramér–Rao bound (CRB) for single-station OTFS-ISAC.** A strong scatterer and
    a weak target that fall into the same delay–Doppler–angle cell are coupled through the
    Fisher information matrix (FIM). The weak path's marginal information is the Schur
-   complement `S_W = F_22 - F_12^T F_11^{-1} F_12`, evaluated by an orthogonal-projection form
-   that stays numerically stable when `F_11` has condition number `1e5`. The coupling factor
-   `kappa_i = [S_W^{-1}]_ii / [F_22^{-1}]_ii` is proved independent of the two path
-   amplitudes and depends on geometry and relative phase; its zero-phase threshold is
-   `1.54` angular grid steps for the five-parameter model (`0.81` for six parameters).
+   complement `S_W = F_22 - F_12^T F_11^{-1} F_12`, evaluated in real-valued form
+   `S_W = (2/sigma^2) R_2^T R_2` with `R_2 = J2 - Q1 Q1^T J2` from the economy QR factor
+   `J1 = Q1 R1`, which stays positive semidefinite when `F_11` has condition number
+   `3.5e5-5.5e5`. The coupling factor `kappa_i = [S_W^{-1}]_ii / [F_22^{-1}]_ii` is a variance
+   ratio and is proved independent of the two path amplitudes at fixed relative phase; it
+   depends on geometry and relative phase, with a zero-phase threshold of `1.54` angular
+   grid steps for the five-parameter model (`0.81` for the relaxed six-parameter model).
 2. **An implicit-dictionary recovery pipeline** that never forms the `G x M x N` dictionary:
    block-sparse ADMM with closed-form updates, a monotone fill–swap support repair, and an
-   SCA off-grid refinement.
+   off-grid trust-region quadratic-interpolation refinement (no majorisation or stationary-
+   point claim; the file keeps the historical name `sca_refine.py`).
 
 All numbers and figures in the paper are produced by this code; `out/data/` holds the raw
 CSV/JSON results and `out/fig/` the figures.
@@ -33,7 +36,7 @@ CSV/JSON results and `out/fig/` the figures.
 ├── algorithms/
 │   ├── admm_implicit.py        # implicit operator A/A^H and block-sparse ADMM
 │   ├── fill_swap.py            # greedy support repair (add/swap), one FFT per candidate set
-│   └── sca_refine.py           # off-grid SCA with trust-region backtracking
+│   └── sca_refine.py           # off-grid trust-region quadratic interpolation (legacy name)
 ├── exp/                        # experiment scripts (a1 ... b16) and plotting scripts
 ├── tests/test_core.py          # unit assertions (FIM / operator / ADMM / CRB / fill-swap / SCA)
 ├── utils/plotstyle.py          # shared plotting style (vector PDF output)
@@ -65,12 +68,13 @@ results to `out/data/` and regenerates its figure in `out/fig/`. Random seeds ar
 |---|---|
 | `exp/a1_fim_selfcheck.py` | analytic FIM vs central-difference FIM (relative error `1e-8`) |
 | `exp/a2_kappa_scan.py` | `kappa` vs angular separation, thresholds, scale invariance |
-| `exp/a7_crb_mc.py` | CRB tightness: joint vs decoupled CRB (decoupled optimistic `55-76x`) |
+| `exp/a7_crb_mc.py` | CRB tightness: joint vs decoupled CRB (normalised RMSE `55-76x` decoupled, `3-8x` joint) |
 | `exp/a8_phase_scan.py`, `a9_ut_ur.py`, `a10_kappa_estimand.py` | relative-phase envelope; cost of estimating `u_t`; parameter-set dependence |
 | `exp/b1_admm_convergence.py`, `b2_optimality_check.py`, `b4_operator_equivalence.py` | ADMM convergence, agreement with FISTA, operator integrity |
 | `exp/b6_support_repair.py` | fill–swap residual ladder, support F1, penalty sensitivity |
-| `exp/b7_sca_convergence.py`, `b8_error_decomposition.py` | SCA basin of attraction, error decomposition (grid floor `0.658` to `4.3e-6`) |
+| `exp/b7_sca_convergence.py`, `b8_error_decomposition.py` | off-grid refinement: single-scene basin (all 3 paths to 0.3 cell, 2/3 beyond 0.6), error decomposition (grid floor `0.658` to `4.3e-6`) |
 | `exp/b10_baselines.py`, `b11_nomp.py`, `b12_medium.py` | grid and continuous-domain baselines, `M=N=64` run, scaling |
+| `exp/replot_fig1_cl.py` | CL Fig. 1 (kappa vs angular separation, phase envelope) redrawn from archived data via PGF/LaTeX (Type 1 fonts) |
 | `exp/b13_multipath.py`, `b14_blind.py`, `b15_replay.py`, `b16_measured.py` | `P>2` pairwise-superposition test, blind threshold, parameter replay |
 
 ## Key numbers (from `out/data/`)
@@ -79,12 +83,13 @@ results to `out/data/` and regenerates its figure in `out/fig/`. Random seeds ar
 |---|---|
 | Zero-phase crossing, 5-param (6-param) | 1.54 (0.81) grid steps |
 | Worst-phase crossing, 5-param (6-param) | 1.6–2 (1.0–1.1) grid steps |
-| Decoupled CRB optimism, strong coupling | 55–76x |
-| Joint CRB optimism, same geometry | 3–8x |
+| Decoupled CRB optimism in normalised RMSE, strong coupling | 55–76x (`kappa = 49.8` variance ratio at this geometry) |
+| Joint CRB optimism in normalised RMSE, same geometry | 3–8x |
 | Weak cluster (`Delta=0.5` step, `P=5`) | 1.6e5 x vs pairwise rule |
 | Off-grid NMSE (grid to SCA, 25 dB) | 0.658 to 4.3e-6 |
 | Blind chain | works at 0 dB, fails at -5 dB |
 | Dictionary storage, `M=N=64` (`K=65,536`) | 120 MiB vs 34 GB explicit |
+| Explicit dictionary at `M=N=256`, `G=16`, `Nr=8`, `Nt=1` | 8.8 TB complex double |
 
 ## Data and reproducibility notes
 
