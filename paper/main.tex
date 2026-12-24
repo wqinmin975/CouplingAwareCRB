@@ -1,6 +1,6 @@
 % !TEX program = pdflatex
 % =============================================================================
-%  IEEE Communications Letters (CL) 投稿版（4 页 letter）
+%  IEEE Communications Letters (CL) 投稿版（4 页 letter，第 4 轮修订）
 %  模板：IEEEtran v1.8b（\documentclass[journal]{IEEEtran}）
 %  编译： pdflatex main && pdflatex main   （在本目录下，../out/fig 可用）
 % =============================================================================
@@ -53,17 +53,16 @@ ORCID: Q.~Wang 0009-0006-0447-0482; Z.~Wang 0009-0006-7807-3666; L.~Han
 \maketitle
 
 \begin{abstract}
-In single-station orthogonal time frequency space (OTFS) integrated sensing and
+In monostatic orthogonal time frequency space (OTFS) integrated sensing and
 communication (ISAC), a strong scatterer and a weak target may share one
-delay--Doppler--angle cell, where per-path Cram\'er--Rao bounds (CRBs) ignore path coupling
-and mislead receiver design. We derive a coupling
-factor from the Schur complement of the joint Fisher information matrix and show that,
-at fixed relative gain phase, it is independent of both path amplitudes and depends only
-on geometry and phase: coupling is a geometric property, not a numerical feature of one
-scenario. The factor stays near unity for separated paths, diverges as the paths
-coalesce, and crosses a $10\%$ variance threshold near one and a half angular grid steps
-at zero phase. A safeguarded implicit-dictionary pipeline, whose dictionary is never
-materialised, validates the bound and removes the quantisation floor.
+delay--Doppler--angle cell, where per-path Cram\'er--Rao bounds (CRBs) ignore path coupling.
+At fixed relative gain phase we derive a coupling factor from the Schur complement of the
+joint Fisher information matrix that is independent of both path amplitudes, so coupling is
+a geometric property; it stays near unity for separated paths and diverges as the paths
+coalesce. A phase-matched local maximum-likelihood check over $60$ trials per SNR finds the decoupled
+bound optimistic by $6$--$15\times$ while RMSE stays within $\sqrt{\kappa_{\max}}$ of the
+joint bound. The dictionary-free pipeline is reported separately: it removes the
+quantisation floor, but its cell-atomic support cannot represent two paths inside one cell.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -86,48 +85,43 @@ closed forms for fractional delay and Doppler in co-located OTFS-ISAC
 coupling among paths is dropped, which is exact only for orthogonal paths and violated by a
 dense scene. Grid-based recovery \cite{raviteja2019,zhang2024sbl} remains dominant, with
 atomic-norm \cite{bhaskar2013}, Newtonised orthogonal matching pursuit (NOMP)
-\cite{ramasamy2014nomp} and grid-evolution \cite{shan2024grid} as continuous-domain
-alternatives; all assume the model order or pay per-atom evaluations, and a dictionary over
-$G\times M\times N$ atoms is never materialised because it is too large.
+\cite{ramasamy2014nomp} and grid-evolution \cite{shan2024grid} as continuous alternatives
+that refine atoms one at a time; a dictionary over $G\times M\times N$ atoms is in any case
+too large to store.
 
 The omission matters most in a vehicular scene. In an urban link the facade echo of a truck
-returns $20$--$30$\,dB above the echo of a $0.3$\,m drone at the same range, separated by a
-fraction of a delay cell and a few degrees of bearing. The weak target's parameters become
-nearly unidentifiable, and a per-path CRB, which assumes the strong scatterer known,
-misleads receiver design; the effect is invisible to accuracy plots because the strong path
-dominates the metric. The grid also carries an irreducible quantisation error, and an
-explicit dictionary for $M=N=256$, $G=16$, $N_r=8$, $N_t=1$ would hold $10^6$ atoms and need
-about $8.8$\,TB in complex double precision.
+returns $20$--$30$\,dB above the echo of a $0.3$\,m drone at the same range, a fraction of a
+delay cell and a few degrees of bearing away. The weak target's parameters then become nearly
+unidentifiable, so a per-path CRB that assumes the strong scatterer known misleads receiver
+design, and the effect is invisible to accuracy plots because the strong path dominates.
 
 This letter makes three claims. \emph{(i)~A coupled bound computable at full size}: the
 joint Fisher information matrix (FIM) of a two-path OTFS-ISAC model with transmit and
 receive uniform linear arrays, with the marginal information of the weak path obtained by a
 real-valued orthogonal-projection Schur complement that stays stable when the strong-path
-block is ill-conditioned. \emph{(ii)~The factor is geometric up to one phase}: at fixed
-relative phase, $\kappa_i=[S_W^{-1}]_{ii}/[F_{22}^{-1}]_{ii}$ is independent of both path
-amplitudes (relative variation below $10^{-13}$ over a $50$\,dB sweep) and depends on
-geometry and gain phase; at zero phase it crosses the $10\%$ variance threshold at $1.54$
-angular grid steps for the five-parameter model the estimator recovers ($0.81$ for the
-relaxed six-parameter one), rising to $1.6$--$2$ steps at worst phase. \emph{(iii)~A
-pipeline whose dictionary is not built}: block-sparse ADMM at
-$O(N_rMN\log MN+G^2MN)$ per iteration for $N_t=1$, a monotone fill--swap support repair and
-a safeguarded off-grid refinement. Phase-matched Monte-Carlo maximum-likelihood fits at
-$N_t=N_r=4$, where $\kappa_{\max}=62.2$, show the decoupled bound underestimating the RMSE
-by $6.0$--$15.0\times$, the joint bound approached within $1.1$--$6.8\times$, and
-$\rho_{\mathrm{D}}/\rho_{\mathrm{J}}=2.2$--$5.5$ below $\sqrt{\kappa_{\max}}=7.9$ as
-required.
+block is ill-conditioned. \emph{(ii)~The factor is geometric at fixed phase}:
+$\kappa_i=[S_W^{-1}]_{ii}/[F_{22}^{-1}]_{ii}$ is independent of both path amplitudes
+(relative variation below $10^{-13}$ over a $50$\,dB sweep) and depends only on geometry and
+the relative gain phase; at zero phase $\kappa_{\max}$ crosses the $10\%$ variance threshold
+at $0.86$ angular grid step for the relaxed six-parameter fit and at $1.74$ for the
+five-parameter set the estimator recovers. \emph{(iii)~A pipeline that never builds the
+dictionary}: block-sparse ADMM at $O(N_rMN\log MN+G^{2}MN)$ per iteration for $N_t=1$, a
+monotone fill--swap support repair and a safeguarded off-grid refinement. Its support is a
+DD cell, not a path, which fixes what it can and cannot certify: bound tightness is
+measured by a local maximum-likelihood fit whose parameter set matches the CRB, whereas the
+pipeline is measured on support recovery, quantisation floor and scale.
 
 \section{Signal Model and Coupled FIM}
 \label{sec:model}
 
-This section delivers claims (i) and (ii).
-
 \subsection{Signal Model}
 
 A monostatic transceiver with co-located half-wavelength transmit and receive uniform linear
-arrays of $N_t$ and $N_r$ elements sends OTFS frames of $M$ subcarriers and $N$ Doppler bins;
-orthogonal pilots across transmit elements make the departure direction identifiable.
-After DD-domain matched filtering, the pilot response of $P$ paths is
+arrays of $N_t$ and $N_r$ elements sends OTFS frames of $M$ subcarriers and $N$ Doppler bins.
+We assume an embedded pilot whose guard keeps data out of the matched-filter window, a
+per-antenna matched filter that interpolates the fractional delay coherently, and white noise
+after front-end whitening (a coloured case needs pre-whitening and keeps the bound structure).
+The pilot response of $P$ paths is
 \begin{equation}
 \begin{split}
 \mu[t,r,m,n]=\sum_{p=1}^{P}&g_p\,a_t(u_{t,p},t)\,a_r(u_{r,p},r)\\
@@ -138,34 +132,26 @@ After DD-domain matched filtering, the pilot response of $P$ paths is
 where $g_p$ is the gain, $\tau_p,\nu_p$ are delay and Doppler in grid units,
 $a_t(u,\ell)=a_r(u,\ell)=\exp(j\pi \ell u)$ are the steering vectors, and
 $D_K(x)=\frac{1}{K}\sum_{k=0}^{K-1}e^{j2\pi kx/K}$ is the normalised Dirichlet kernel of
-order $K$, so $D_M$ and $D_N$ pair with the $M$ subcarriers and the $N$ Doppler bins. The
-spatial frequencies
-\begin{equation}
-u_{t,p}=\frac{2d_t\sin\vartheta_p}{\lambda},\qquad
-u_{r,p}=\frac{2d_r\sin\vartheta_p}{\lambda},
-\label{eq:spatialfreq}
-\end{equation}
-equal $u_{t,p}=u_{r,p}=\sin\vartheta_p$ for $d_t=d_r=\lambda/2$, giving unit-modulus
-$a(\cdot)$ entries throughout. The $G$ candidate receive directions form the uniform grid
-$u_g=-1+2g/G$, $g=0,\dots,G-1$, with step $\Delta u_{\mathrm{grid}}=2/G$; for $G=N_r$ it
-gives a DFT matrix and orthogonal beams. The observation
+order $K$. The spatial frequencies $u_{t,p}=2d_t\sin\vartheta_p/\lambda$ and
+$u_{r,p}=2d_r\sin\vartheta_p/\lambda$ equal $u_{t,p}=u_{r,p}=\sin\vartheta_p$ for
+$d_t=d_r=\lambda/2$, giving unit-modulus $a(\cdot)$ entries. The $G$ candidate receive
+directions form the uniform grid $u_g=-1+2g/G$ with step $\Delta u_{\mathrm{grid}}=2/G$; for
+$G=N_r$ it gives a DFT matrix and orthogonal beams. The observation
 $\mathbf y=\boldsymbol\mu+\mathbf n$, $\mathbf n\sim\mathcal{CN}(0,\sigma^2\mathbf I)$, has
-dimension $N_{\mathrm{obs}}=N_tN_rMN$, the $N_tN_r$ array outputs of each of the $MN$ cells.
+dimension $N_{\mathrm{obs}}=N_tN_rMN$. Pilot overhead for the communication link, and the
+fact that $N_t=1$ leaves the departure direction unobservable, are limitations discussed in
+Section~\ref{sec:concl}.
 
 \subsection{Constrained Versus Relaxed Parameterization}
 
-In the co-located half-wavelength case the physical model has $u_{t,p}=u_{r,p}$, so departure
-and arrival form one parameter. The six-parameter FIM below keeps them separate and is
-therefore a relaxed-constraint surrogate, not a realisable six-parameter array model: it
-yields a smaller, more optimistic absolute CRB than the constrained model, while the ratio
-$\kappa$ is not guaranteed to be smaller. For a constrained bound we replace the $u_t$
-column of $\widetilde J$ by the $u_r$ column (equivalently, project it onto the constraint
-tangent $u_t=u_r$), form $F_c=(2/\sigma^2)\widetilde J_c^{\mathsf T}\widetilde J_c$, and take
-its Schur complement \eqref{eq:schur}; the relative change of $\kappa_{\max}$ is then
-$+22.2\%$, $+2.6\%$, $+1.7\%$ and $0$ at $0.1$, $0.25$, $0.5$ and $1$ grid steps. Which set
-is operative is a property of the array: with $N_t=1$ the departure direction is not
-identifiable, so the estimator experiments use $(\tau,\nu,u_r,\mathrm{Re}\,g,\mathrm{Im}\,g)$,
-whereas the bound scans report both, separating aperture from estimand.
+For a co-located half-wavelength array $u_{t,p}=u_{r,p}$, so the six-parameter FIM below is a
+relaxed-constraint surrogate: a more optimistic absolute CRB, with $\kappa$ not guaranteed
+smaller. For the constrained bound we replace the $u_t$ column of $\widetilde J$ by the $u_r$
+column (projection onto the tangent $u_t=u_r$), form
+$F_c=(2/\sigma^2)\widetilde J_c^{\mathsf T}\widetilde J_c$ and take its Schur complement
+\eqref{eq:schur}; $\kappa_{\max}$ then changes by $+22.2\%$, $+2.6\%$, $+1.7\%$ and $0$ at
+$0.1$, $0.25$, $0.5$ and $1$ grid steps. At $\Delta u=0$ all three sets give the same
+$\kappa_{\max}$, since the $u_t$ column is collinear with the $u_r$ one.
 
 \subsection{Coupled Fisher Information and Coupling Factor}
 
@@ -173,71 +159,61 @@ For path $p$ let
 $\boldsymbol\eta_p=[\tau_p,\nu_p,u_{r,p},u_{t,p},\mathrm{Re}\,g_p,\mathrm{Im}\,g_p]^{\top}$
 in the six-parameter set, with $u_{t,p}$ dropped and $\boldsymbol\eta_p\in\mathbb{R}^{5}$ when
 $N_t=1$; the first four entries are geometric ($\boldsymbol\gamma_p$), the last two the gain
-($\boldsymbol\rho_p$), and $\boldsymbol\eta$ stacks the two paths. With $J$ the complex
-Jacobian of $\boldsymbol\mu$ and $\widetilde J=[\operatorname{Re}J;\,\operatorname{Im}J]$,
+($\boldsymbol\rho_p$). With $J$ the complex Jacobian of $\boldsymbol\mu$ and
+$\widetilde J=[\operatorname{Re}J;\,\operatorname{Im}J]$,
 \begin{equation}
 F=\frac{2}{\sigma^{2}}\operatorname{Re}\{J^{\mathsf H}J\}
- =\frac{2}{\sigma^{2}}\widetilde J^{\mathsf T}\widetilde J\in\mathbb{R}^{12\times12}
+ =\frac{2}{\sigma^{2}}\widetilde J^{\mathsf T}\widetilde J
 \label{eq:fim}
 \end{equation}
 by construction \cite{kay1993}. Splitting the strong path $\mathcal S$ (block 1) from the weak
 path $\mathcal W$ (block 2), the marginal information of $\mathcal W$ is the Schur
-complement
+complement $S_W=F_{22}-F_{12}^{\top}F_{11}^{-1}F_{12}$, giving
+$\mathrm{CRB}_{\mathrm{joint}}=S_W^{-1}$, whereas the \emph{decoupled} CRB
+$\mathrm{CRB}_{\mathrm{dec}}=F_{22}^{-1}$ treats the strong path as perfectly known. The
+coupling factor
 \begin{equation}
-S_W=F_{22}-F_{12}^{\top}F_{11}^{-1}F_{12},
-\label{eq:schur}
-\end{equation}
-giving $\mathrm{CRB}_{\mathrm{joint}}=S_W^{-1}$, whereas the \emph{decoupled} CRB
-$\mathrm{CRB}_{\mathrm{dec}}=F_{22}^{-1}$ treats the strong path as perfectly known. We
-therefore define the coupling factor
-\begin{equation}
-\kappa_i=\frac{[S_W^{-1}]_{ii}}{[F_{22}^{-1}]_{ii}}\ \ge 1,
+\kappa_i=\frac{[S_W^{-1}]_{ii}}{[F_{22}^{-1}]_{ii}}\ \ge 1
 \label{eq:kappa}
 \end{equation}
-a variance ratio, and we report $\kappa_{\max}=\max_{i}\kappa_i$ over the parameters of
-the adopted model ($i\le5$ for the five-parameter set, $i\le6$ for the six-parameter set),
-because a target is undetectable as soon as one of its parameters is unidentifiable.
+is a variance ratio; we report $\kappa_{\max}=\max_i\kappa_i$ over the coordinates of the
+adopted model, since the parameter vector becomes unidentifiable as soon as one coordinate
+does, and localization then fails.
 
-\emph{Numerical form.} For overlapping paths the two Jacobians are nearly collinear and
-$F_{11}$ reaches condition numbers $3.5\times10^{5}$--$5.5\times10^{5}$, so forming
-$F_{11}^{-1}$ produces large negative eigenvalues. We use a real orthogonal projection
-instead. Partition $\widetilde J=[\widetilde J_1,\widetilde J_2]$ and let
-$\widetilde J_1=Q_1R_1$ be its economy QR factorisation; with
+\emph{Numerical form.} For overlapping paths the Jacobians are nearly collinear
+($\operatorname{cond}(\widetilde J_1)=577$, $\operatorname{cond}(F_{22})=3.4\times10^{3}$ on
+the Fig.~\ref{fig:kappa} geometry), so $F_{11}^{-1}$ produces large negative eigenvalues. With
+the economy QR $\widetilde J_1=Q_1R_1$ and
 $R_2=\widetilde J_2-Q_1Q_1^{\mathsf T}\widetilde J_2$,
 \begin{equation}
 S_W=\frac{2}{\sigma^{2}}\,R_2^{\mathsf T}R_2,
 \label{eq:Sproj}
 \end{equation}
-which is symmetric positive semidefinite by construction, needs no inversion, and is
-algebraically \eqref{eq:schur}. (Projecting in the complex column space of $J_1$ would inflate
-$\kappa$.) The pair is declared numerically unidentifiable, $\kappa=\infty$, when
-$\lambda_{\min}(S_W)<10^{-9}\lambda_{\max}(F_{22})$. This cut is numerical, not physical:
-along the zero-delay curve of Fig.~\ref{fig:kappa} the ratio
-$\lambda_{\min}(S_W)/\lambda_{\max}(F_{22})$ falls from $4\times10^{-35}$ at coincidence to
-$5\times10^{-9}$ at $0.05$ grid step and $5\times10^{-7}$ at $0.1$ step, so a cut at
-$10^{-12}$ or $10^{-6}$ moves the finite/infinite boundary from $0.042$ to $0.020$ or
-$0.12$ step, where $\kappa_{\max}$ already exceeds $10^{3}$; no reported value near the
-$10\%$ crossing changes. The $10^{-13}$ figure quoted below is likewise about $450$
-double-precision epsilons ($2.2\times10^{-16}$), consistent with $O(10^{-15})$ rounding over
-twelve parameters, and quantifies the sweep rather than an identity.
+which is positive semidefinite by construction, needs no inversion and is algebraically
+\eqref{eq:schur}; projecting in the complex column space of $J_1$ would inflate $\kappa$. The
+QR complement and the inverse of the full $F$ differ by $2\times10^{-6}$ at $0.05$ grid step
+and by $10^{-9}$ away from coincidence, so what remains is floating-point noise, not
+identifiability. The pair is declared unidentifiable, $\kappa=\infty$, when
+$\lambda_{\min}(S_W)<10^{-9}\lambda_{\max}(F_{22})$; that cut is not scale invariant, and
+after diagonal normalisation of $F_{22}$ the finite/infinite boundary moves from $0.037$ to
+$0.018$ grid step, both far below any separation at which a finite $\kappa$ is reported.
 
 \begin{quote}\small
-\textbf{Proposition 1 (amplitude invariance at fixed phase).} \textit{With
-$g_p=|g_p|e^{j\phi_p}$, let $\Delta\phi=\phi_2-\phi_1$ be the relative gain phase; angular
-separations are always written as $\Delta u/\Delta u_{\mathrm{grid}}$. For
-$\boldsymbol\eta_p=(\boldsymbol\gamma_p^{\top},\boldsymbol\rho_p^{\top})^{\top}$,
-$\rho_p\in\mathbb{R}^{2}$, at fixed $\Delta\phi$ the factor $\kappa_i$ in
-\eqref{eq:kappa} depends neither on $|g_1|$ nor on $|g_2|$: it is a function of the geometry
-and of $\Delta\phi$.}
+\textbf{Proposition 1 (amplitude-free factor at fixed phase).} \textit{With
+$g_p=|g_p|e^{j\phi_p}$ and $\Delta\phi=\phi_2-\phi_1$, for
+$\boldsymbol\eta_p=(\boldsymbol\gamma_p^{\top},\boldsymbol\rho_p^{\top})^{\top}$ with
+$|g_p|>0$, at fixed $\Delta\phi$ the factor $\kappa_i$ in \eqref{eq:kappa} depends neither on
+$|g_1|$ nor on $|g_2|$: it is a function of the geometry and of $\Delta\phi$ alone.}
 \end{quote}
 
-\noindent\emph{Proof.} Each $|g_p|$ multiplies the four geometric derivatives once, so it enters
-the FIM quadratically in the geometric block, linearly in the geometric--gain block and not
-at all in the gain block, while the phase rotates the geometric--gain block. With
+\noindent\emph{Proof.} Each $|g_p|$ multiplies the four geometric derivatives once, so it
+enters the FIM quadratically in the geometric block, linearly in the geometric--gain block and
+not at all in the gain block, while the phase rotates the geometric--gain block. With
 $D_p=\mathrm{diag}(|g_p|\mathbf I_4,\mathbf I_2)\in\mathbb{R}^{6\times6}$
 ($\mathrm{diag}(|g_p|\mathbf I_3,\mathbf I_2)\in\mathbb{R}^{5\times5}$ when $u_t$ is omitted)
 the FIM is a diagonal congruence $F_{pp}=D_pF_{pp}^{0}D_p$, $F_{12}=D_1F_{12}^{0}D_2$ of a
-gain-free matrix $F^{0}$. The $D_1$ factors cancel,
+matrix $F^{0}$ that is free of the amplitudes but still depends on $\Delta\phi$. The $D_1$
+factors cancel,
 $F_{12}^{\mathsf T}F_{11}^{-1}F_{12}=D_2\big(F_{12}^{0\mathsf T}(F_{11}^{0})^{-1}
 F_{12}^{0}\big)D_2$, so $S_W=D_2S_W^{0}D_2$ and $S_W^{-1}=D_2^{-1}(S_W^{0})^{-1}D_2^{-1}$;
 since $[D^{-1}A^{0}D^{-1}]_{ii}=A^{0}_{ii}/d_i^{2}$, with $d_i=|g_2|$ for the geometric
@@ -247,153 +223,168 @@ entries and $d_i=1$ for the gain entries, the numerator and the denominator of
 \noindent Numerically, sweeping the power difference from $-10$ to $+40$\,dB at
 $\Delta u/\Delta u_{\mathrm{grid}}=0.12$ and $\Delta\tau=0.6$ cell ($M=32$, $N=8$,
 $N_t=N_r=8$, six-parameter set), including the role swap of the two paths, leaves
-$\kappa_{\max}=3.6139$ constant to a relative variation below $10^{-13}$; a table of
-$\kappa$ against power would be vacuous, and the correct abscissae are geometry and,
-separately, relative phase. The geometry dependence is plotted in Fig.~\ref{fig:kappa} and
-read quantitatively in Section~\ref{sec:num}.
+$\kappa_{\max}=3.6139$ with a relative variation below $10^{-13}$, at the level of accumulated
+double-precision rounding. What remains is geometry, read in Fig.~\ref{fig:kappa} and
+Section~\ref{sec:num}, plus the relative phase, treated separately.
 
 \section{Implicit-Dictionary Recovery}
 \label{sec:algo}
 
-This section delivers claim (iii). Collecting all atoms of \eqref{eq:mu} on a grid
-$(g,m,n)\mapsto(u_g,m,n)$ gives $\Phi\in\mathbb{C}^{N_{\mathrm{obs}}\times K}$, $K=GMN$; at
-$M=N=256$, $G=16$, $N_r=8$, $N_t=1$, $K=1{,}048{,}576$ and $\Phi$ needs about $8.8$\,TB in
-complex double precision. Since each atom is a shift of one DD kernel and all experiments use
-$N_t=1$, the operator is $Ax=\mathcal F^{-1}\{H_f\odot B_rX_f\}$: a 2-D FFT, an angular
-mixing $B_r\in\mathbb{R}^{N_r\times G}$ over the $G$ beams, and an inverse FFT
-($B_t\otimes B_r$ for a general transmit array). For the on-grid dictionary $H_f$ is a scalar
-per DFT bin, the 2-D Dirichlet kernel transform, independent of the angular atom, so the Gram
-operator is block-diagonal in the DFT domain,
+On the grid $(g,m,n)\mapsto(u_g,m,n)$, \eqref{eq:mu} gives
+$\Phi\in\mathbb{C}^{N_{\mathrm{obs}}\times K}$ with $K=GMN$; at $M=N=256$, $G=16$, $N_r=8$,
+$N_t=1$ that is $K=1{,}048{,}576$ atoms and $8.0$\,TiB ($8.8$\,TB) in complex double
+precision. Each atom is a shift of one DD kernel, so with $N_t=1$ the operator is
+$Ax=\mathcal F^{-1}\{H_f\odot B_rX_f\}$: a 2-D FFT, an angular mixing
+$B_r\in\mathbb{R}^{N_r\times G}$ and an inverse FFT ($B_t\otimes B_r$ for a general transmit
+array). For the on-grid dictionary $H_f$ is one scalar per DFT bin independent of the atom, so
 $[A^{\mathsf H}A]_f=|H_f|^{2}M_{\mathrm{ang}}$ with $M_{\mathrm{ang}}=B_r^{\mathsf H}B_r$
-($=G I_G$ when $G=N_r$); an off-grid leakage kernel depends on the atom, so that
-factorisation is not reused and the refinement applies the operator afresh on the active
-blocks.
+($=G I_G$ when $G=N_r$); an off-grid kernel depends on the atom, so the refinement applies the
+operator afresh on the active blocks.
 
 We solve $\min_x \tfrac12\|y-Ax\|_2^{2}+\lambda\sum_{m,n}\|x_{:mn}\|_2$, the $\ell_{2,1}$
 penalty grouping the $G$ angular atoms of each DD cell. With the ADMM splitting $Ax=z$ and
-scaled dual $u$, the $x$-update
-$(A^{\mathsf H}A+\rho I)x=A^{\mathsf H}y+\rho(z-u)$ is block-diagonal in the DFT domain for
-the on-grid dictionary, with blocks $|H_f|^{2}M_{\mathrm{ang}}+\rho I_G$ inverted once and
-reused, and the $z$-update is block soft-thresholding
-$z_{:mn}=\mathrm{soft}(x_{:mn}+u_{:mn},\lambda/\rho)$ \cite{boyd2011}. For $N_t=1$, $G=N_r$
-the per-iteration cost is $O(N_rMN\log MN+G^{2}MN)$, with the $O(G^{3}MN)$ factorisation paid
-once and memory $O(G^{2}MN)$, both independent of $K$ -- the sense in which the dictionary is
-never materialised.
+scaled dual $u$, the $x$-update $(A^{\mathsf H}A+\rho I)x=A^{\mathsf H}y+\rho(z-u)$ is
+block-diagonal in the DFT domain with blocks $|H_f|^{2}M_{\mathrm{ang}}+\rho I_G$; since
+$|H_f|^{2}$ multiplies the same $M_{\mathrm{ang}}$ at every bin, one eigendecomposition serves
+all bins, and the $z$-update is block soft-thresholding
+$z_{:mn}=\mathrm{soft}(x_{:mn}+u_{:mn},\lambda/\rho)$ \cite{boyd2011}. For $N_t=1$ the
+per-iteration cost is $O(N_rMN\log MN+G^{2}MN)$, the $O(G^{3})$ factorisation is paid once and
+memory is $O(G^{2}MN)$, independent of $K$; for $G\neq N_r$ the per-bin blocks are dense
+$G\times G$ but the pattern is unchanged.
 
-The $\ell_{2,1}$ solution is biased, and support defects are repaired by a greedy
-\emph{fill--swap support repair}: an \emph{add} move inserts an absent DD cell and a
-\emph{swap} move exchanges an active cell for an inactive one, each accepted only if it
-lowers the residual by more than $\mathrm{pen}=k\sigma^{2}G$ ($k=4$). With $h$ the DD
-kernel, $\varphi_b$ its shifted atom at DD cell $b$, and $u_b=\Phi_b^{\mathsf H}r$ the
-$G$-vector of correlations with residual $r$, the identity
+The $\ell_{2,1}$ solution is biased, so support defects are repaired by a greedy
+\emph{fill--swap} rule: an \emph{add} move inserts an absent DD cell and a \emph{swap} moves
+exchanges an active cell for an inactive one, each accepted only if the residual drops by more
+than $\mathrm{pen}=k\sigma^{2}G$ ($k=4$). With $h$ the DD kernel, $\varphi_b$ its atom at
+cell $b$ and $u_b=\Phi_b^{\mathsf H}r$, the identity
 $\Phi_b^{\mathsf H}\Phi_b=\|h\|^{2}M_{\mathrm{ang}}$ independent of $b$ gives all $MN$
-candidate gains from one adjoint FFT, with residual decrease
+candidate gains from one adjoint FFT, with decrease
 $g_b=u_b^{\mathsf H}M_{\mathrm{ang}}^{-1}u_b/\|h\|^{2}$. Off-grid parameters are refined by
 block-coordinate quadratic interpolation on
-$f_b(p)=\|r_b-g_b(p)\varphi_b(p)\|_2^{2}$, the gain being eliminated in closed form:
-sample $f(p-h),f(p),f(p+h)$, take the parabola vertex capped at $0.2$ cell, and backtrack
-($h_0=0.05$ cell, at most four halvings) unless $f$ decreases. Since the parabola is not a
-strict majoriser we claim no majorisation or stationarity: this is a safeguarded
-quadratic-interpolation search with step cap and backtracking, giving a non-increasing
-profile cost, in the spirit of \cite{razaviyayn2014}. Fixed-support ADMM reaches the convex
-global optimum; fill--swap terminates with a non-increasing residual but is greedy; the
-off-grid stage is local, with no global or basin-size guarantee.
+$f_b(p)=\|r_b-g_b(p)\varphi_b(p)\|_2^{2}$ with the gain eliminated in closed form: sample
+$f(p-h),f(p),f(p+h)$, take the vertex capped at $0.2$ cell and backtrack ($h_0=0.05$ cell, at
+most four halvings) unless $f$ decreases. This is a safeguarded parabolic search, not a
+majorisation scheme, so it gives a non-increasing profile cost and no stationarity claim.
+Fixed-support ADMM reaches the convex optimum; fill--swap is greedy; the off-grid stage is
+local, with no basin-size guarantee.
+
+\emph{Model class.} The support unit is a DD cell and an active block carries one continuous
+offset and one gain per beam, so the class holds at most one atom with a given bearing inside
+a cell. Two paths sharing a cell and a bearing therefore appear as one atom: the pipeline can
+report them only through neighbouring leakage cells, and it cannot certify a bound that
+distinguishes them.
 
 \section{Numerical Results}
 \label{sec:num}
 
 SNR is per-sample, $\sigma^{2}=\|\boldsymbol\mu\|^{2}/(N_{\mathrm{obs}}10^{\mathrm{SNR}/10})$;
-all computations use double precision on one CPU core, and all NMSE values are
-observation-domain, $\|\hat y-y_{\mathrm{true}}\|_2^{2}/\|y_{\mathrm{true}}\|_2^{2}$.
-Table~\ref{tab:cfg} lists the configurations, which differ in array size and estimand, and
-$N_{\mathrm{obs}}\neq K$ for the bound studies. ADMM uses $\rho=1$,
+all runs use double precision on one CPU core and all NMSE values are observation-domain,
+$\|\hat y-y_{\mathrm{true}}\|_2^{2}/\|y_{\mathrm{true}}\|_2^{2}$. Table~\ref{tab:cfg} lists
+the configurations. ADMM uses $\rho=1$,
 $\lambda=0.01\,\mathrm{mean}_{mn}\| [A^{\mathsf H}y]_{:mn}\|_2$, tolerance $10^{-6}$ and at
 most $300$ iterations. The analytic FIM matches a central-difference FIM to
-$5.3\times10^{-10}$, the implicit operator matches its explicit matrix to
-$2.7\times10^{-15}$, and ADMM and an independent FISTA, both run to a $10^{-12}$ stopping
-tolerance, give objective values within $1.8\times10^{-16}$ relative difference (objective
-values, not iterates).
+$5.3\times10^{-10}$, the implicit operator its explicit matrix to $2.7\times10^{-15}$, and
+ADMM and an independent FISTA at $10^{-12}$ agree in objective to $1.8\times10^{-16}$.
 
-Fig.~\ref{fig:kappa} quantifies the bound of Section~\ref{sec:model}, and its numbers are read
-here. Coincident paths make $F$ rank deficient ($\kappa\to\infty$), near coincidence $\kappa$
-decays steeply, and separated paths give $\kappa\to1$; with coincident angles and delay
-separation only, $\kappa_{\max}$ is $143.5$, $6.4$ and $1.1$ at $\Delta\tau=0.2$, $0.5$ and
-$2.0$ cells, with a non-monotone rise at one cell where the weak-path Doppler derivative
-loses orthogonality to the strong atom. The $10\%$ variance threshold ($\kappa_{\max}=1.1$,
-$4.9\%$ in standard deviation) is crossed at $1.54$ angular grid steps ($1.78$ at
-$\Delta\tau=0.3$) for the five-parameter $N_t=1$ set and at $0.81$ ($0.88$) for the
-six-parameter $N_t=N_r=8$ set; at fixed $N_t=N_r=8$, $u_t$ known gives $0.69$ against $0.81$
-estimated, a $0.12$-step shift, so the solid--dashed gap mixes aperture with estimand.
-Phase moves the crossing outward: at worst phase the five-parameter curve crosses between
-$1.6$ and $2$ steps ($1.5$--$7.1$ at one step) and the six-parameter one at $1.0$--$1.1$;
-at fixed geometry ($\Delta u/\Delta u_{\mathrm{grid}}=0.15$, $\Delta\tau=0.25$,
-$20$\,dB power ratio, $M=32$, $N=8$, $N_t=N_r=8$) phase alone moves $\kappa_{\max}$ from
-$5.10$ to $69.5$. Hence $1.54$ is a zero-phase figure, not an unknown-phase guarantee: an
-unknown-phase design reads the envelope, while a receiver with a coarse gain estimate from
-the first ADMM solve evaluates $\kappa$ at that phase.
+Fig.~\ref{fig:kappa} gives the bound on one geometry ($M=N=8$, $N_t=N_r=8$, $G=8$,
+$20$\,dB): (a) sweeps $\Delta\tau$ for the six-parameter set, (b) compares the three
+parameter sets at $\Delta\tau=0.25$ cell. At $\Delta u=0$ all sets give
+$\kappa_{\max}=62.2$; with delay separation only it is $6.41$, $4.58$ and $1.12$ at
+$\Delta\tau=0.5$, $1$ and $2$ cells, and the $1.1$ level is reached at $0.86$, $0.69$ and
+$1.74$ grid steps for six, constrained five and estimator five parameters. Panel (b) shows
+why the set must be quoted with the number: at $\Delta u=0.25$ step they give $4.21$, $1.93$
+and $65.4$. Over $36$ relative phases the envelope at $\Delta u=0.125$ spans $6.9$--$127$ and
+the worst-phase crossing moves from $0.86$ to $0.99$ step, so a design with unknown phase
+reads the envelope while a receiver holding a coarse gain estimate evaluates $\kappa$ at that
+phase.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.92\columnwidth]{a2_kappa_vs_angle.pdf}
-\caption{$\kappa_{\max}$ (variance ratio) versus angular separation
-$\Delta u/\Delta u_{\mathrm{grid}}$, $\Delta u_{\mathrm{grid}}=2/G$, $G=N_r=8$. Solid:
-five-parameter set $(\tau,\nu,u_r,\mathrm{Re}\,g,\mathrm{Im}\,g)$, $N_t=1$, threshold
-$1.54$ steps; dashed: relaxed six-parameter set, $N_t=N_r=8$, threshold $0.81$, so the gap
-mixes aperture and estimand. Bands: min--max over $9$ relative phases. Dotted: $\kappa_{\max}=1.1$, the $10\%$
-variance-accuracy level used throughout.}
+\includegraphics[width=0.86\columnwidth]{a2_kappa_vs_angle.pdf}
+\caption{$\kappa_{\max}$ (variance ratio) versus $\Delta u/\Delta u_{\mathrm{grid}}$,
+$\Delta u_{\mathrm{grid}}=2/G$, $M=N=8$, $G=8$, $20$\,dB power ratio. (a) Six-parameter set
+$(\tau,\nu,u_r,u_t,\mathrm{Re}\,g,\mathrm{Im}\,g)$, $N_t=N_r=8$, for
+$\Delta\tau=0,0.25,0.5,1,2$ cells; bands: min--max over $36$ relative phases at
+$\Delta\tau=0$ and $0.25$. (b) Same DD geometry and $\Delta\tau=0.25$: six parameters with
+$N_t=N_r=8$, constrained five with $u_t=u_r$ and $N_t=N_r=8$, and the estimator's five with a
+single transmit element. Dotted:
+$\kappa_{\max}=1.1$, the $10\%$ variance level used throughout.}
 \label{fig:kappa}
 \end{figure}
 
-In the CRB-tightness run ($M=N=8$, $N_t=N_r=4$, $60$ trials per SNR, local
-least-squares fit started at the truth plus a $3\sigma$ perturbation, gains held real so
-that the bound is evaluated at the trial operating point), the single path gives
-normalised RMSE $\mathrm{RMSE}/\sqrt{\mathrm{CRB}}$ in $0.96$--$1.01$. For two paths at
-$\Delta u/\Delta u_{\mathrm{grid}}=0$ and $\Delta\tau=0.25$ cell, with a $20$\,dB
-strong-to-weak power ratio over SNR $-5$ to $20$\,dB, $\kappa_{\max}=62.2$ ($7.9\times$ in
-standard deviation). With
-$\rho_{\mathrm{J}}=\sqrt{\frac{1}{4}\sum_{i=1}^{4}\mathrm{RMSE}_i^{2}/
-\mathrm{CRB}_{\mathrm{J},ii}}$ over the weak-path parameters $(\tau,\nu,u_r,u_t)$ and
-$\rho_{\mathrm{D}}$ likewise with the decoupled CRB,
+The tightness check uses an estimator whose parameter set matches the CRB: $M=N=8$,
+$N_t=N_r=4$, $60$ trials per SNR, a local least-squares fit started at the truth plus a
+$3\sigma$ perturbation, gains held real so the bound is evaluated at the trial operating
+point. One path gives $\mathrm{RMSE}/\sqrt{\mathrm{CRB}}$ in $0.96$--$1.01$. For two paths at
+$\Delta u/\Delta u_{\mathrm{grid}}=0$, $\Delta\tau=0.25$ cell and $20$\,dB strong-to-weak
+ratio over $-5$ to $20$\,dB, $\kappa_{\max}=62.2$ is attained at the delay coordinate
+($\kappa_\tau=62.2$ against $1.95$ for $\nu$, $u_r$, $u_t$), which is among the four
+parameters entering the ratio, so numerator and denominator use the same set. With
+$\rho_{\mathrm{J}}=\sqrt{\frac{1}{4}\sum_{i}\mathrm{RMSE}_i^{2}/\mathrm{CRB}_{\mathrm{J},ii}}$
+over $(\tau,\nu,u_r,u_t)$ and $\rho_{\mathrm{D}}$ likewise with the decoupled CRB,
 $\rho_{\mathrm{D}}/\rho_{\mathrm{J}}\le\sqrt{\kappa_{\max}}=7.9$ must hold at every SNR;
 we obtain $\rho_{\mathrm{D}}=6.0$--$15.0$, $\rho_{\mathrm{J}}=1.1$--$6.8$ and
-$\rho_{\mathrm{D}}/\rho_{\mathrm{J}}=2.2$--$5.5$. At $20$\,dB the per-parameter ratios are
-$(1.49,0.95,0.93,0.84)$ against the joint bound and $(11.7,1.32,1.30,1.18)$ against the
-decoupled one (all values in \texttt{a7\_mc\_crb.json}). The decoupled bound is thus optimistic by
-$6.0$--$15.0\times$, while the local fit meets the joint bound at high SNR and exceeds it
-by up to $6.8\times$ at low-to-mid SNR, where the $3\sigma$ start can leave the local
-basin.
-For $P=3$--$5$ weak paths ($20$\,dB below the strong one, $M=32$, $N=8$, $N_t=1$,
-$N_r=8$, spaced by $\Delta$ along $(\Delta u/\Delta u_{\mathrm{grid}},\Delta\tau)$), the
-ratio of exact $\mathrm{CRB}_\tau$ to the pairwise prediction is $1.03$--$1.21$ for
-$\Delta\ge1$ step but reaches $1.6\times10^{5}$ times pairwise for $P=5$ at $\Delta=0.5$,
-so a weak cluster needs a joint FIM, not pairwise factors.
+$\rho_{\mathrm{D}}/\rho_{\mathrm{J}}=2.2$--$5.5$, consistent with that bound, with no failed
+fit at any SNR and an interquartile range $[0.78,1.20]$ for $\rho_{\mathrm{J}}$ at
+$20$\,dB. The control matters as much as the coupling: at $\Delta\tau=1$ cell the ratio is
+$1.3$--$1.5$, and for paths separated in angle and delay it is $1.0$ above $5$\,dB and $1.3$
+at $0$\,dB, where both fits lose efficiency; the discriminating quantity is the ratio. At
+$N_t=1$ the same local fit does not reach the joint bound, so the tightness statement is
+restricted to the $N_t=N_r=4$ aperture whose parameter set matches the CRB.
 
-Table~\ref{tab:key} collects the remaining numbers. The grid-level observation NMSE is
-$0.658$ and stays there from $0$ to $25$\,dB, a quantisation floor no transmit power
-removes; measured at $20$\,dB for three paths with offsets $(0.42,0.34)$, $(-0.38,0.30)$
-and $(0.47,0.38)$ cell, it follows $1/\mathrm{SNR}$ after refinement down to
-$4.3\times10^{-6}$ at $25$\,dB. The blind chain (zero initialisation, six seeds, median)
-uses block-support $F1$ with a block $\ell_2$-norm threshold $10^{-3}$ in gain units; it
-coincides with the oracle-support chain above $0$\,dB and fails at $-5$\,dB with $F1=0$.
-The failure is in support detection, not parameter estimation: no DD cell survives the
-threshold, yet the oracle-support chain still attains NMSE $0.0099$ at $-5$\,dB, so the
-estimator is well posed once a support is given and that regime needs a detector in front.
-At $M=N=64$, $G=16$ ($K=65{,}536$) the explicit dictionary would need $34$\,GB against a
-peak $120$\,MiB resident memory; ADMM converges in $7$ iterations ($0.11$\,s) and
-refinement lowers the observation NMSE from $9.6\times10^{-3}$ to $1.1\times10^{-4}$ in
-$3.1$\,s.
-Against Newtonised OMP \cite{ramasamy2014nomp}, given the true model order on the same grid,
-at $20$\,dB on-grid the pipeline reaches NMSE $7.6\times10^{-5}$ in $0.023$\,s versus
-$2.6\times10^{-4}$ in $0.57$\,s, but off-grid it is worse ($6.1\times10^{-4}$ in $5.3$\,s
-versus $2.5\times10^{-4}$ in $0.59$\,s) and at $0$\,dB far worse ($0.51$ versus $0.024$).
-The $5.3$\,s is dominated by repeated full-operator residual evaluations over all active
-blocks, whereas NOMP Newtonises a few atoms: a sharper per-atom step against a
-block-coordinate search that needs no sparsity order.
+The core scenario lies outside the pipeline's model class, and we report that rather than
+rerun it. On the clean observation of the pair ($M=N=16$, $G=8$, $N_t=1$, $N_r=8$,
+$\Delta u=0$, $\Delta\tau=0.25$, $20$\,dB) the pipeline returns $15$ atoms, exactly one in
+the true cell, with $\hat\tau=0.019$ and $|\hat g|=10.66$ against $10$ and $1$ for the two
+paths, and its second largest $|\hat g|=0.16$ sits in a leakage cell $15$ cells away; the
+observation NMSE is $3.8\times10^{-6}$, so the fit is good while the weak path is not a
+separate atom, and a single-atom maximum-likelihood fit leaves a residual variance $60$ times
+the noise variance. Tightness is therefore certified by the local fit above, and the pipeline
+is reported for what it measures: support recovery, quantisation floor and scale.
+
+For $P=3$--$5$ weak paths ($20$\,dB below the strong one, $M=32$, $N=8$, $N_t=1$,
+$N_r=8$) we test the pairwise superposition a per-path analysis implies: the baseline gives
+weak path $i$'s joint CRB as $\kappa_{\tau}(\mathcal S,i)\,\mathrm{CRB}_{\mathrm{dec},i}$
+from the two-path model of $(\mathcal S,i)$ alone, compared with the exact marginal CRB of the
+$P$-path FIM. For paths spaced by $\Delta$ along
+$(\Delta u/\Delta u_{\mathrm{grid}},\Delta\tau)$ the exact/predicted ratio is $1.03$--$1.21$
+at $\Delta\ge1$ cell but $18$--$33$ ($P=3$), $101$--$2370$ ($P=4$) and
+$786$--$1.6\times10^{5}$ ($P=5$) at $\Delta=0.5$ cell: pairwise factors stay near
+$\kappa\approx7.1$ while the cluster's own coupling grows, so a weak cluster needs a joint
+FIM.
+
+Table~\ref{tab:key} collects the remaining measurements. The grid-level NMSE is $0.658$ and
+stays there from $0$ to $25$\,dB, a quantisation floor no transmit power removes; with three
+paths offset by $(0.42,0.34)$, $(-0.38,0.30)$ and $(0.47,0.38)$ cell at $20$\,dB, refinement
+follows $1/\mathrm{SNR}$ down to $4.3\times10^{-6}$ at $25$\,dB. The blind chain (zero
+initialisation, six seeds, median) uses block-support $F1$ with a block $\ell_{2}$ threshold
+$10^{-3}$ in gain units: it reaches $F1=1.0$ and NMSE $3.1\times10^{-3}$ at $0$\,dB, matching
+the oracle-support chain, and fails at $-5$\,dB with $F1=0$ and NMSE $1$, yet the oracle chain
+still attains NMSE $0.0099$, so the estimator is well posed once a support is given and that
+regime needs a detector in front. At full size ($M=N=256$, $G=16$, $K=1{,}048{,}576$,
+$N_{\mathrm{obs}}=524{,}288$, six paths at $20$\,dB) seven ADMM iterations take $5.6$\,s and
+refinement $1.6$\,s, reaching NMSE $3.9\times10^{-7}$ at a peak resident memory of
+$769$\,MiB ($1.3$\,s, $0.4$\,s, $8.8\times10^{-7}$, $213$\,MiB at $M=N=128$), while the
+dictionary those runs never allocate would be $8.0$\,TiB: stored bytes and measured resident
+memory are different quantities, the first the size of an operator never formed, the second
+what the run used.
+
+Against Newtonised OMP \cite{ramasamy2014nomp} at the true model order on the same grid, the
+pipeline wins on-grid at $20$\,dB (NMSE $7.6\times10^{-5}$ in $0.023$\,s versus
+$2.6\times10^{-4}$ in $0.57$\,s), loses off-grid ($6.1\times10^{-4}$ in $5.3$\,s versus
+$2.5\times10^{-4}$ in $0.59$\,s) and loses badly in a six-path scene at $0$\,dB
+($0.48$--$0.51$ against $0.024$, support over-complete at $215$ cells). The $5.3$\,s is
+refinement, not ADMM: it re-evaluates the full operator for every sample of every backtracking
+step on every active block, whereas NOMP Newtonises a few atoms -- a sharper per-atom step
+against a block-coordinate search that needs no sparsity order. The pipeline is better where
+the support is the difficulty and worse where per-atom refinement with a known order is
+available.
 
 \begin{table}[t]
 \centering
-\caption{Configurations ($G=N_r$, $N_{\mathrm{obs}}=N_tN_rMN$; ``---'': the FIM-only study
-uses no dictionary, so $G$ and $K$ do not apply).}
+\caption{Configurations. $N_{\mathrm{obs}}=N_tN_rMN$ throughout; in the FIM-only studies
+$G=N_r$ merely sets $\Delta u_{\mathrm{grid}}=2/G$ and no dictionary is formed, so $K$ does
+not apply.}
 \label{tab:cfg}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -401,22 +392,25 @@ uses no dictionary, so $G$ and $K$ do not apply).}
 \toprule
 Study & $(M,N)$ & $(N_t,N_r)$ & $G$ & $N_{\mathrm{obs}}$ & $K$ \\
 \midrule
-Bound scans & $(32,8)$ & $(8,8)$ & --- & $16384$ & --- \\
+Bound scans (Fig.~\ref{fig:kappa}) & $(8,8)$ & $(8,8)$ & $8$ & $4096$ & --- \\
 CRB tightness MC & $(8,8)$ & $(4,4)$ & --- & $1024$ & --- \\
-Estimator & $(16,16)$ & $(1,8)$ & $8$ & $2048$ & $2048$ \\
+Core-scenario pipeline & $(16,16)$ & $(1,8)$ & $8$ & $2048$ & $2048$ \\
 Medium scale & $(64,64)$ & $(1,8)$ & $16$ & $32768$ & $65536$ \\
+Full scale & $(256,256)$ & $(1,8)$ & $16$ & $524288$ & $1048576$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Key numbers, one quantity per row. Crossings and $\kappa$ are variance ratios; the
-CRB rows are aggregate RMSE ratios $\rho_{\mathrm{D}}$, $\rho_{\mathrm{J}}$ (same four
-parameters and RMSEs, fixed phase); the weak-cluster row is a CRB variance ratio; NMSE
-values are observation-domain. Storage: complex double, $N_r=8$, $N_t=1$, excluding the
-$G\times G$ mixing matrices; $120$\,MiB is the peak resident memory of the run, not
-dictionary storage.}
+\caption{Key numbers, one quantity per row. $\kappa$ and crossings are variance ratios;
+$\rho_{\mathrm{D}}=\mathrm{RMSE}/\sqrt{\mathrm{CRB}_{\mathrm{dec}}}$ and
+$\rho_{\mathrm{J}}=\mathrm{RMSE}/\sqrt{\mathrm{CRB}_{\mathrm{joint}}}$ are normalised RMSEs
+over the same four parameters at fixed phase, so $\rho_{\mathrm{D}}/\rho_{\mathrm{J}}$ is the
+variance ratio actually observed; the cluster and pairwise rows are CRB variance ratios; NMSE
+is observation-domain. Storage rows: complex double, $N_r=8$, $N_t=1$; ``dict'' is the size of
+the explicit dictionary that is never allocated, ``RSS'' the measured peak resident memory of
+the run.}
 \label{tab:key}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -424,16 +418,19 @@ dictionary storage.}
 \toprule
 Quantity & Value \\
 \midrule
-Zero-phase, 5 (6) param & $1.54$ ($0.81$) steps \\
-Fixed $N_t=N_r=8$: $u_t$ known (est.) & $0.69$ ($0.81$) steps \\
-Worst-phase, 5 (6) param & $1.6$--$2$ ($1.0$--$1.1$) steps \\
-$\rho_{\mathrm{D}}$, decoupled / RMSE & $6.0$--$15.0\times$ \\
-$\rho_{\mathrm{J}}$, joint / RMSE & $1.1$--$6.8\times$ \\
-$\kappa_{\max}$, same geometry & $62.2$ ($\sqrt{\kappa}=7.9$) \\
-Weak cluster $P=5$, $\Delta=0.5$ & $1.6\times10^{5}$ (variance) \\
+$\kappa_{\max}$, $\Delta u=0$, $\Delta\tau=0.25$ & $62.2$ at $\tau$; $1.95$ else ($\sqrt{\kappa}=7.9$) \\
+$1.1$ crossing: 6p / 5p mono / 5p $N_t=1$ & $0.86$ / $0.69$ / $1.74$ grid \\
+$1.1$ crossing, worst of $36$ phases (6p) & $0.99$ grid \\
+$\rho_{\mathrm{D}}$ (decoupled) & $6.0$--$15.0\times$ \\
+$\rho_{\mathrm{J}}$ (joint) & $1.1$--$6.8\times$ \\
+$\rho_{\mathrm{D}}/\rho_{\mathrm{J}}$ & $2.2$--$5.5$ ($\le\sqrt{62.2}$) \\
+Cluster gap, $P=3$ / $4$ / $5$, $\Delta=0.5$ & $18$--$33$ / $101$--$2370$ / $786$--$1.6\times10^{5}$ \\
+Cluster gap, $\Delta\ge1$ cell & $\le1.21$ \\
+Core-scenario pipeline & $1$ atom in true cell, NMSE $3.8\times10^{-6}$ \\
 Obs. NMSE, grid / refined & $0.658$ / $4.3\times10^{-6}$ \\
-Blind chain, $0$ / $-5$\,dB & works / $F1=0$ \\
-Dictionary $M=N=64$, expl./run & $34$\,GB / $120$\,MiB \\
+Blind chain, $0$ / $-5$\,dB & $F1=1.0$ / $F1=0$ \\
+Dict / RSS, $M=N=64$ & $34$\,GB / $120$\,MiB \\
+Dict / RSS, $M=N=256$ & $8.0$\,TiB / $769$\,MiB \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -441,22 +438,23 @@ Dictionary $M=N=64$, expl./run & $34$\,GB / $120$\,MiB \\
 \section{Conclusion}
 \label{sec:concl}
 
-In single-station OTFS-ISAC the decoupled CRB is not a safe design rule: for a weak
-target sharing a delay--Doppler--angle cell with a strong scatterer, it underestimates the
-RMSE of a local maximum-likelihood fit by $6.0$--$15.0\times$ while the phase-matched joint
-bound is approached within $1.1$--$6.8\times$. The coupling factor is, at fixed phase,
-geometric, crossing the $10\%$ variance threshold at $1.54$ angular grid steps at zero
-phase and $1.6$--$2$ at worst phase. An implicit-dictionary ADMM, fill--swap and
-safeguarded interpolation pipeline validates the bound and removes the quantisation floor.
-Limitations: results are simulated (no measured I/Q); the six-parameter model is a relaxed
-surrogate; off-grid refinement is local without a global or basin-size guarantee; weak
-clusters need a joint FIM. Three directions follow: $\kappa$ on measured OTFS echoes from a
-radar testbed; a structured joint FIM for multi-weak-path clusters avoiding the $10^{5}$
-inflation of pairwise factors; and a detection-first front end that keeps support recovery
-alive below $0$\,dB. Code and data are at
+In monostatic OTFS-ISAC the decoupled CRB is not a safe design rule: for a weak target
+sharing a cell with a strong scatterer it underestimates the RMSE of a phase-matched local
+maximum-likelihood fit by $6.0$--$15.0\times$, while the joint bound is approached within
+$1.1$--$6.8\times$, consistent with $\sqrt{\kappa_{\max}}=7.9$. The factor is geometric at
+fixed phase, crossing the $10\%$ variance level at $0.86$ angular grid step at zero phase and
+$0.99$ at worst phase for six parameters. The dictionary-free pipeline removes the
+quantisation floor and runs at $M=N=256$ with $769$\,MiB, but its cell-atomic support cannot
+separate two paths inside one cell, so it does not certify tightness. Limitations: no measured
+I/Q; the six-parameter model is a relaxed surrogate; off-grid refinement is local; weak
+clusters need a joint FIM; dense scenes at $0$\,dB give an over-complete support and need a
+detector in front; with $N_t=1$ the departure direction is unobservable and pilot overhead is
+not modelled. Three directions follow: $\kappa$ on measured echoes from a radar testbed; a
+structured joint FIM for weak clusters avoiding the $10^{5}$ inflation of pairwise factors;
+and a detection-first front end below $0$\,dB. Code and data are at
 \url{https://github.com/wqinmin975/CouplingAwareCRB}.
 
-\begin{thebibliography}{15}
+\begin{thebibliography}{14}
 \setlength{\itemsep}{0pt}
 \setlength{\parsep}{0pt}
 
@@ -496,7 +494,7 @@ pp.~240--253, 2022.
 
 \bibitem{wang2026fractional}
 J.~Wang, C.~Li, N.~Zhang, and J.~Yang, ``Fractional parameter estimation and Cram\'er--Rao
-bound for OTFS-based ISAC systems,'' \emph{IEEE Trans. Veh. Technol.}, vol.~75, no.~5,
+bound for OTFS-based ISAC systems,'' \emph{IEEE Trans. Veh. Technol.,} vol.~75, no.~5,
 pp.~8747--8752, 2026.
 
 \bibitem{zhang2024sbl}
@@ -526,10 +524,6 @@ Englewood Cliffs, NJ, USA: Prentice-Hall, 1993.
 S.~Boyd, N.~Parikh, E.~Chu, B.~Peleato, and J.~Eckstein, ``Distributed optimization and
 statistical learning via the alternating direction method of multipliers,'' \emph{Found.
 Trends Mach. Learn.}, vol.~3, no.~1, pp.~1--122, 2011.
-
-\bibitem{razaviyayn2014}
-M.~Razaviyayn, ``Successive convex approximation: Analysis and applications,'' Ph.D.
-dissertation, Univ. Minnesota, Minneapolis, MN, USA, 2014.
 
 \end{thebibliography}
 
