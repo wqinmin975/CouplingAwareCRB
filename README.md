@@ -71,6 +71,7 @@ results to `out/data/` and regenerates its figure in `out/fig/`. Random seeds ar
 | `exp/a2_kappa_scan.py` | `kappa` vs angular separation, thresholds, scale invariance |
 | `exp/a7_crb_mc.py` | CRB tightness at fixed gain phase: aggregate normalised RMSE `rho_D = 6.0-15.0`, `rho_J = 1.1-6.8`, ratio `2.2-5.5 <= sqrt(kappa_max)=7.9` |
 | `exp/a8_phase_scan.py`, `a9_ut_ur.py`, `a10_kappa_estimand.py` | relative-phase envelope; cost of estimating `u_t`; parameter-set dependence |
+| `exp/a11_rank_threshold_sensitivity.py` | sensitivity of the `1e-9` numerical-rank threshold: `lambda_min(S_W)/lambda_max(F22)` from `4e-35` (coincident) to `5e-7` at `0.1` grid step; cuts at `1e-12`/`1e-6` move the finite/infinite boundary to `0.020`/`0.12` step |
 | `exp/b1_admm_convergence.py`, `b2_optimality_check.py`, `b4_operator_equivalence.py` | ADMM convergence, agreement with FISTA, operator integrity |
 | `exp/b6_support_repair.py` | fill–swap residual ladder, support F1, penalty sensitivity |
 | `exp/b7_sca_convergence.py`, `b8_error_decomposition.py` | off-grid refinement success diagnostics (no basin-size guarantee), error decomposition (observation NMSE `0.658` to `4.3e-6`) |
