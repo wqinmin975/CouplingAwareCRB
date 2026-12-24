@@ -56,12 +56,12 @@ ORCID: Q.~Wang 0009-0006-0447-0482; Z.~Wang 0009-0006-7807-3666; L.~Han
 In single-station orthogonal time frequency space (OTFS) integrated sensing and
 communication (ISAC), a strong scatterer and weak target share one delay--Doppler--angle
 cell, and the per-path Cram\'er--Rao bound (CRB) becomes misleading: a local
-maximum-likelihood fit reaches $55$--$76\times$ the decoupled bound in root-mean-square
-error and $3$--$8\times$ the joint bound. Via the Schur complement of the joint Fisher
-information matrix, we derive a factor that, at fixed phase, is independent of path
-magnitudes but governed by geometry and relative phase, crossing the $10\%$ variance
-threshold at $1.54$ angular grid steps (zero phase). An implicit-dictionary trust-region
-refinement pipeline validates the bound.
+maximum-likelihood fit has root-mean-square error $6.0$--$15.0\times$ the decoupled
+bound, while the phase-matched joint bound is approached within $1.1$--$6.8\times$. Via the
+Schur complement of the joint Fisher information matrix, we derive a factor that, at fixed
+phase, is independent of path magnitudes yet governed by geometry and phase,
+crossing the $10\%$ variance threshold at $1.54$ angular grid steps (zero phase). A
+safeguarded implicit-dictionary pipeline validates the bound.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -112,10 +112,12 @@ variance threshold at $1.54$ angular grid steps for the five-parameter model the
 recovers ($0.81$ for the relaxed six-parameter model), rising to $1.6$--$2$ steps at the
 worst phase. \emph{(iii)~An implicit-dictionary pipeline whose dictionary is not built}:
 closed-form block-sparse ADMM updates at $O(N_rMN\log MN+G^2MN)$ per iteration for
-$N_t=1$, a monotone fill--swap support repair, and a trust-region off-grid refinement. The
-bound is then checked against Monte-Carlo maximum-likelihood fits, including where it does
-not hold: in the strongly coupled regime the measured RMSE is $55$--$76\times$ the
-decoupled bound and $3$--$8\times$ the joint bound.
+$N_t=1$, a monotone fill--swap support repair, and a safeguarded off-grid refinement. The
+bound is checked against phase-matched Monte-Carlo maximum-likelihood fits at $N_t=N_r=4$,
+where the theoretical variance ratio is $\kappa_{\max}=62.2$: the decoupled bound
+underestimates the RMSE by $6.0$--$15.0\times$ and the joint bound is approached within
+$1.1$--$6.8\times$, with the ratio of the two normalised errors ($2.2$--$5.5\times$) bounded
+by $\sqrt{\kappa_{\max}}=7.9$ as required.
 
 \section{Signal Model and Coupled FIM}
 \label{sec:model}
@@ -150,15 +152,16 @@ $N_{\mathrm{obs}}=N_tN_rMN$.
 
 \emph{Receiving-angle model.} In the co-located half-wavelength case the physical model has
 $u_{t,p}=u_{r,p}$. The six-parameter FIM below keeps $u_t$ and $u_r$ as separate
-parameters; it is therefore a relaxed-constraint surrogate whose absolute CRB is a lower
-bound (weaker, not necessarily looser in the ratio $\kappa$), and it is not a physically
-realisable six-parameter array model. Imposing $u_t=u_r$ (a constrained CRB) raises
-$\kappa_{\max}$ by $22.2\%$ at $0.1$ grid step, by $2.6\%$ at $0.25$ and by $1.7\%$ at
-$0.5$, and leaves it unchanged at $1$ step (measured from the constrained Fisher
-information), so the relaxed parameterisation is used only for the structural argument.
-The estimator experiments all
-use $N_t=1$, where $u_t$ is not identifiable and the operative parameter set is the
-five-parameter one $(\tau,\nu,u_r,\mathrm{Re}\,g,\mathrm{Im}\,g)$.
+parameters; it is therefore a relaxed-constraint surrogate that yields a smaller, more
+optimistic absolute CRB than the constrained physical model, while the ratio $\kappa$ is
+not guaranteed to be smaller. It is not a physically realisable six-parameter array model.
+For the constrained CRB we replace the $u_t$ column of $\widetilde J$ by the $u_r$ column
+(equivalently, project $\widetilde J$ onto the constraint tangent $u_t=u_r$), form
+$F_c=(2/\sigma^2)\widetilde J_c^{\mathsf T}\widetilde J_c$, and take the same Schur
+complement. The resulting relative changes of $\kappa_{\max}$ are $+22.2\%$, $+2.6\%$ and
+$+1.7\%$ at $0.1$, $0.25$ and $0.5$ grid steps, and $0$ at $1$ step. The estimator
+experiments all use $N_t=1$, where $u_t$ is not identifiable and the operative parameter
+set is the five-parameter one $(\tau,\nu,u_r,\mathrm{Re}\,g,\mathrm{Im}\,g)$.
 
 For path $p$ let
 $\boldsymbol\eta_p=[\tau_p,\nu_p,u_{r,p},u_{t,p},\mathrm{Re}\,g_p,\mathrm{Im}\,g_p]^{\top}$
@@ -211,58 +214,57 @@ lie away from it.
 
 \begin{quote}\small
 \textbf{Proposition 1 (amplitude invariance at fixed phase).} \textit{With
-$g_p=|g_p|e^{j\phi_p}$ and $\boldsymbol\eta_p=(\boldsymbol\gamma_p^{\top},
-\boldsymbol\rho_p^{\top})^{\top}$, $\gamma_p\in\mathbb{R}^{4}$,
-$\rho_p\in\mathbb{R}^{2}$, at fixed relative phase the factor $\kappa_i$ in \eqref{eq:kappa}
-depends neither on $|g_1|$ nor on $|g_2|$: it is a function of the geometry and of the
-relative phase of the two paths.}
+$g_p=|g_p|e^{j\phi_p}$, let $\Delta\phi=\phi_2-\phi_1$ be the relative gain phase; angular
+separations are always written as $\Delta u/\Delta u_{\mathrm{grid}}$. For
+$\boldsymbol\eta_p=(\boldsymbol\gamma_p^{\top},\boldsymbol\rho_p^{\top})^{\top}$,
+$\rho_p\in\mathbb{R}^{2}$, at fixed $\Delta\phi$ the factor $\kappa_i$ in
+\eqref{eq:kappa} depends neither on $|g_1|$ nor on $|g_2|$: it is a function of the geometry
+and of $\Delta\phi$.}
 \end{quote}
 
 \noindent The proof is three lines. Each $|g_p|$ enters the geometric block squared, the
 geometric--gain cross block linearly and the gain block not at all, so with
-$D_p=\mathrm{diag}(|g_p|\mathbf I_4,\mathbf I_2)$ the FIM is the diagonal congruence
+$D_p=\mathrm{diag}(|g_p|\mathbf I_4,\mathbf I_2)$ for the six-parameter set (replace
+$\mathbf I_4$ by $\mathbf I_3$ when $u_t$ is omitted in the five-parameter set) the FIM is
+the diagonal congruence
 $F_{pp}=D_pF_{pp}^{0}D_p$, $F_{12}=D_1F_{12}^{0}D_2$ of a gain-free matrix; hence
 $S_W=D_2S_W^{0}D_2$, and $[D^{-1}AD^{-1}]_{ii}=A_{ii}/d_i^{2}$ cancels the scaling in the
 ratio $\kappa_i$. The phase survives because it rotates the geometric--gain cross blocks
 instead of scaling them. Numerically, sweeping the power difference from $-10$ to $+40$\,dB
-at $\Delta\phi=0.12$ grid step and $\Delta\tau=0.6$ cell ($M=32$, $N=8$, $N_t=N_r=8$,
+at $\Delta u/\Delta u_{\mathrm{grid}}=0.12$ and $\Delta\tau=0.6$ cell ($M=32$, $N=8$, $N_t=N_r=8$,
 six-parameter set), including the role swap of the two paths, leaves
 $\kappa_{\max}=3.6139$ constant to a relative variation below $10^{-13}$; a table of
 $\kappa$ against power would be vacuous, and the correct abscissae are geometry and,
 separately, relative phase.
 
-Three regimes appear in Fig.~\ref{fig:kappa}. Coincident paths (same DD cell and zero phase)
-make $F$ rank deficient and $\kappa\to\infty$; near coincidence $\kappa$ decays steeply;
-separated paths give $\kappa\to1$. With coincident angles and varying delay only,
-$\kappa_{\max}=143.5$ at $\Delta\tau=0.2$ cell, $6.4$ at $0.5$ and $1.1$ at $2.0$, with a
-non-monotone rise at exactly one cell, where the weak-path Doppler derivative loses
-orthogonality to the strong atom. The threshold $\kappa_{\max}=1.1$ is the point at which
-the decoupled CRB is accurate to $10\%$ in variance ($4.9\%$ in standard deviation), a
-reporting convention rather than a physical constant. Its crossing depends on the
-parameter set and on the array: $1.54$ angular grid steps at $\Delta\tau=0$ ($1.78$ at
-$\Delta\tau=0.3$) for the five-parameter $N_t=1$ set; $0.81$ ($0.88$) for the
-six-parameter $N_t=N_r=8$ set; and, at the fixed aperture $N_t=N_r=8$, $0.69$ for the
-five-parameter set against $0.81$ for the six-parameter one. Thus the solid--dashed gap of
-Fig.~\ref{fig:kappa} mixes the aperture ($N_t=1$ versus $8$) with the estimand (known versus
-estimated $u_t$); at fixed $N_t=8$, estimating $u_t$ moves the crossing only from $0.69$ to
-$0.81$. The relative phase shifts the crossing outward: at the worst phase the
-five-parameter curve reaches $\kappa_{\max}=1.1$ between $1.6$ and $2$ steps (at one step it
-still reads $1.5$--$7.1$), while the six-parameter one moves to $1.0$--$1.1$. At fixed
-geometry ($\Delta\phi=0.15$ grid, $\Delta\tau=0.25$, $20$\,dB, $M=32$, $N=8$,
-$N_t=N_r=8$, six-parameter) the phase alone moves $\kappa_{\max}$ between $5.10$ and
-$69.5$. \textbf{The value $1.54$ is a zero-phase
-figure, not an unknown-phase guarantee}; a design that cannot estimate the phase must read
-the shaded envelope of Fig.~\ref{fig:kappa}, whereas a receiver holding a coarse gain
-estimate from the first ADMM solve can evaluate $\kappa$ at that phase.
+Fig.~\ref{fig:kappa} shows three regimes: coincident paths make $F$ rank deficient
+($\kappa\to\infty$), near coincidence $\kappa$ decays steeply, and separated paths give
+$\kappa\to1$. With coincident angles and only delay separation, $\kappa_{\max}$ is $143.5$,
+$6.4$ and $1.1$ at $\Delta\tau=0.2$, $0.5$ and $2.0$ cells, with a non-monotone rise at one
+cell where the weak-path Doppler derivative loses orthogonality to the strong atom. The
+threshold $\kappa_{\max}=1.1$ corresponds to $10\%$ variance accuracy ($4.9\%$ in standard
+deviation). Its crossing is $1.54$ angular grid steps at $\Delta\tau=0$ ($1.78$ at $0.3$)
+for the five-parameter $N_t=1$ set, and $0.81$ ($0.88$) for the six-parameter $N_t=N_r=8$
+set; at fixed $N_t=N_r=8$, treating $u_t$ as known (five parameters) gives $0.69$ against
+$0.81$ when $u_t$ is estimated. The solid--dashed gap thus mixes aperture with estimand,
+and at fixed $N_t=8$ the estimand shifts the crossing by only $0.12$ step. Relative phase
+moves the crossing outward: at worst phase the five-parameter curve crosses between $1.6$
+and $2$ steps (at one step it still reads $1.5$--$7.1$) and the six-parameter one at
+$1.0$--$1.1$. At fixed geometry ($\Delta u/\Delta u_{\mathrm{grid}}=0.15$,
+$\Delta\tau=0.25$, $20$\,dB strong-to-weak power ratio, $M=32$, $N=8$, $N_t=N_r=8$,
+six-parameter) phase alone moves $\kappa_{\max}$ between $5.10$ and $69.5$. Thus $1.54$ is
+a zero-phase figure, not an unknown-phase guarantee; an unknown-phase design must read the
+shaded envelope, whereas a receiver holding a coarse gain estimate from the first ADMM
+solve can evaluate $\kappa$ at that phase.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{a2_kappa_vs_angle.pdf}
 \caption{Coupling factor $\kappa_{\max}$ (variance ratio) versus angular separation in
 grid steps $\Delta u/\Delta u_{\mathrm{grid}}$, $\Delta u_{\mathrm{grid}}=2/G$, $G=N_r=8$.
-Solid: five-parameter set $(\tau,\nu,u_r)$ with $N_t=1$, threshold $1.54$ steps. Dashed:
-relaxed six-parameter set with $N_t=N_r=8$, threshold $0.81$; the gap mixes aperture and
-estimand. Light bands: min--max envelope over $9$ equally spaced relative phases on the
+Solid: five-parameter set $(\tau,\nu,u_r,\mathrm{Re}\,g,\mathrm{Im}\,g)$ with $N_t=1$,
+threshold $1.54$ steps. Dashed: relaxed six-parameter set with $N_t=N_r=8$, threshold
+$0.81$; the gap mixes aperture and estimand. Light bands: min--max envelope over $9$ equally spaced relative phases on the
 $\Delta\tau=0$ and $0.25$ curves. Dotted line: $\kappa_{\max}=1.1$ ($10\%$ variance
 accuracy).}
 \label{fig:kappa}
@@ -276,61 +278,64 @@ $\Phi\in\mathbb{C}^{N_{\mathrm{obs}}\times K}$, $K=GMN$; at $M=N=256$, $G=16$, $
 $N_t=1$, $K=1{,}048{,}576$ and $\Phi$ in complex double precision needs about $8.8$\,TB.
 Because every atom is a shift of one DD kernel, and all estimator experiments use $N_t=1$,
 the operator is $Ax=\mathcal F^{-1}\{H_f\odot B_rX_f\}$, i.e.\ one 2-D FFT, an angular
-mixing $B_r$ over the $G$ beams, and an inverse FFT. With a general transmit array the
-mixing becomes $B_t\otimes B_r$ (the transmit factor is absent for $N_t=1$). The Gram
+mixing $B_r$ (the $N_r\times G$ receive-beam matrix) over the $G$ beams, and an inverse
+FFT. With a general transmit array the mixing becomes $B_t\otimes B_r$ (the transmit factor
+is absent for $N_t=1$). For the on-grid dictionary, $H_f$ is a scalar per DFT bin equal to
+the 2-D Dirichlet kernel transform and is independent of the angular atom, so the Gram
 operator is block-diagonal in the DFT domain,
-$[A^{\mathsf H}A]_f=|H_f|^{2}M_{\mathrm{ang}}$ with $M_{\mathrm{ang}}=B_r^{\mathsf H}B_r$;
-$|H_f|\equiv1$ only for on-grid atoms, while for the off-grid leakage kernel $H_f$ is kept
-general.
+$[A^{\mathsf H}A]_f=|H_f|^{2}M_{\mathrm{ang}}$ with $M_{\mathrm{ang}}=B_r^{\mathsf H}B_r$
+(and $M_{\mathrm{ang}}=G I_G$ when $G=N_r$). For an off-grid leakage kernel $H_f$ also
+depends on the atom; the block-diagonal factorisation below is then not reused, and the
+refinement stage applies the operator afresh on the few active blocks.
 
 We solve $\min_x \tfrac12\|y-Ax\|_2^{2}+\lambda\sum_{m,n}\|x_{:mn}\|_2$, where the
 $\ell_{2,1}$ penalty groups the $G$ angular atoms of each DD cell. With the ADMM splitting
 $Ax=z$ and scaled dual $u$, the $x$-update $(A^{\mathsf H}A+\rho I)x=A^{\mathsf H}y+\rho(z-u)$
-is block-diagonal in the DFT domain with blocks $|H_f|^{2}M_{\mathrm{ang}}+\rho I_G$,
-inverted once and reused; the $z$-update is block soft-thresholding
+is block-diagonal in the DFT domain for the on-grid dictionary, with blocks
+$|H_f|^{2}M_{\mathrm{ang}}+\rho I_G$, inverted once and reused; the $z$-update is block soft-thresholding
 $z_{:mn}=\mathrm{soft}(x_{:mn}+u_{:mn},\lambda/\rho)$ (the $+u$ sign is required)
 \cite{boyd2011}. For $N_t=1$, $G=N_r$, the per-iteration cost is
 $O(N_rMN\log MN+G^{2}MN)$ with the $O(G^{3}MN)$ factorisation paid once, and memory
 $O(G^{2}MN)$, both independent of $K$; the $K$-independence is the sense in which the
 dictionary is never materialised.
 
-The $\ell_{2,1}$ solution is biased, and support defects are repaired by two greedy moves,
-\emph{add} and \emph{swap}, each accepted only if it strictly lowers the residual by more
-than $\mathrm{pen}=k\sigma^{2}G$ with $k=4$ (the noise energy a $G$-gain block absorbs).
-Since $\Phi_b^{\mathsf H}\Phi_b=\|h\|^{2}M_{\mathrm{ang}}$ independently of the cell $b$,
-all $MN$ candidate gains follow from one adjoint FFT, the residual decrease being
-$\Delta_b=u_b^{\mathsf H}M_{\mathrm{ang}}^{-1}u_b/\|h\|^{2}$. Off-grid parameters are then
-refined by block-coordinate quadratic interpolation on the profile cost
-$f_b(p)=\|r_b-g_b(p)\varphi_b(p)\|_2^{2}$, with the gain eliminated in closed form: sample
-$f(p-h),f(p),f(p+h)$, take the parabola vertex clipped to $0.2$ cell, and backtrack
-($h_0=0.05$ cell, at most four halvings) unless $f$ decreases. Because the three-point
-parabola is not a strict majoriser, we make no majorisation or stationary-point claim: the
-method is a trust-region local refinement with a non-increasing profile cost, in the spirit
-of \cite{razaviyayn2014}. What is guaranteed is limited: for a fixed support ADMM converges
-to the global optimum of the convex problem; fill--swap terminates with a non-increasing
-residual but is greedy and need not find the optimal support; the off-grid stage is a local
-trust-region search whose success depends on initialisation --- in a single-scene sweep at
-$M=N=16$, $G=N_r=8$, all three paths converged for initial offsets up to $0.3$ cell, whereas
-at $0.6$ cell and beyond two of the three converged to the neighbouring minimum.
+The $\ell_{2,1}$ solution is biased, and support defects are repaired by greedy
+\emph{add} and \emph{swap} moves, each accepted only if it lowers the residual by more than
+$\mathrm{pen}=k\sigma^{2}G$ with $k=4$. Let $h$ be the DD kernel, $\varphi_b$ its shifted
+atom at DD cell $b$, and $u_b=\Phi_b^{\mathsf H}r$ the $G$-vector of correlations with
+residual $r$. Since $\Phi_b^{\mathsf H}\Phi_b=\|h\|^{2}M_{\mathrm{ang}}$ is independent of
+$b$, all $MN$ candidate gains follow from one adjoint FFT, with residual decrease
+$g_b=u_b^{\mathsf H}M_{\mathrm{ang}}^{-1}u_b/\|h\|^{2}$. Off-grid parameters are refined by
+block-coordinate quadratic interpolation on
+$f_b(p)=\|r_b-g_b(p)\varphi_b(p)\|_2^{2}$, the gain being eliminated in closed form:
+sample $f(p-h),f(p),f(p+h)$, take the parabola vertex capped at $0.2$ cell, and backtrack
+($h_0=0.05$ cell, at most four halvings) unless $f$ decreases. Because the parabola is not
+a strict majoriser, we claim no majorisation or stationarity: this is a safeguarded
+quadratic-interpolation search with step cap and backtracking, giving a non-increasing
+profile cost, in the spirit of \cite{razaviyayn2014}. Guarantees are limited: fixed-support
+ADMM reaches the convex global optimum; fill--swap terminates with a non-increasing
+residual but is greedy; the off-grid stage is local, with no global or basin-size guarantee.
 
 \section{Numerical Results}
 \label{sec:num}
 
 SNR is per-sample: $\sigma^{2}=\|\boldsymbol\mu\|^{2}/(N_{\mathrm{obs}}10^{\mathrm{SNR}/10})$;
-all computations use double precision on one CPU core. The observation-domain NMSE is
-$\|\hat y-y_{\mathrm{true}}\|_2^{2}/\|y_{\mathrm{true}}\|_2^{2}$. Table~\ref{tab:cfg}
-lists the configurations, which differ in array size and estimand; in particular
-$N_{\mathrm{obs}}\neq K$ for the bound studies. ADMM uses $\rho=1$,
-$\lambda=0.01\,\mathrm{mean}_{mn}\| [A^{\mathsf H}y]_{:mn}\|_2$, tolerance $10^{-6}$ and at
-most $300$ iterations (driven to $10^{-12}$ in the optimality check). The analytic FIM
-agrees with a central-difference FIM to $5.3\times10^{-10}$ relative error; the implicit
-operator matches its explicit matrix to $2.7\times10^{-15}$; and, with both ADMM and an
-independent FISTA driven to a $10^{-12}$ relative tolerance on the iterate, the two
-objective values agree to at most $1.8\times10^{-16}$ relative difference.
+all computations use double precision on one CPU core (no GPU is used). All NMSE values
+below are observation-domain, $\|\hat y-y_{\mathrm{true}}\|_2^{2}/\|y_{\mathrm{true}}\|_2^{2}$,
+not parameter-domain errors. Table~\ref{tab:cfg} lists the configurations, which differ in
+array size and estimand; in particular $N_{\mathrm{obs}}\neq K$ for the bound studies.
+Table~\ref{tab:cfg} uses ``---'' where the FIM-only study involves no dictionary. ADMM uses
+$\rho=1$, $\lambda=0.01\,\mathrm{mean}_{mn}\| [A^{\mathsf H}y]_{:mn}\|_2$, tolerance
+$10^{-6}$ and at most $300$ iterations. The analytic FIM agrees with a central-difference
+FIM to $5.3\times10^{-10}$ relative error; the implicit operator matches its explicit
+matrix to $2.7\times10^{-15}$; and with both ADMM and an independent FISTA run to a
+$10^{-12}$ stopping tolerance, their objective values agree within $1.8\times10^{-16}$
+relative difference (this compares objective values, not iterates).
 
 \begin{table}[t]
 \centering
-\caption{Simulation configurations ($G=N_r$; FIM-only studies do not use $G$).}
+\caption{Simulation configurations ($G=N_r$; ``---'': the FIM-only study uses no
+dictionary, so $G$ and $K$ do not apply).}
 \label{tab:cfg}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -338,7 +343,7 @@ objective values agree to at most $1.8\times10^{-16}$ relative difference.
 \toprule
 Study & $(M,N)$ & $(N_t,N_r)$ & $G$ & $N_{\mathrm{obs}}$ & $K$ \\
 \midrule
-Bound scans & $(32,8)$ & $(8,8)$ & $8$ & $16384$ & $2048$ \\
+Bound scans & $(32,8)$ & $(8,8)$ & --- & $16384$ & --- \\
 CRB tightness MC & $(8,8)$ & $(4,4)$ & --- & $1024$ & --- \\
 Estimator & $(16,16)$ & $(1,8)$ & $8$ & $2048$ & $2048$ \\
 Medium scale & $(64,64)$ & $(1,8)$ & $16$ & $32768$ & $65536$ \\
@@ -347,55 +352,73 @@ Medium scale & $(64,64)$ & $(1,8)$ & $16$ & $32768$ & $65536$ \\
 \end{table}
 
 Fig.~\ref{fig:kappa} carries the bound result. In the CRB-tightness run ($M=N=8$,
-$N_t=N_r=4$, $60$--$400$ Monte-Carlo trials per point, local least-squares fit initialised
-at the truth with path labels fixed), the single path gives normalised RMSE
+$N_t=N_r=4$, $60$ trials per SNR, local least-squares fit started at the truth plus a
+$3\sigma$ perturbation, gains held real so that the bound is evaluated at the trial
+operating point), the single path gives normalised RMSE
 $\mathrm{RMSE}/\sqrt{\mathrm{CRB}}$ in $0.96$--$1.01$. For two paths at
-$\Delta\phi=0$, $\Delta\tau=0.25$ and $20$\,dB, the measured RMSE is $55$--$76\times$ the
-decoupled bound and $3$--$8\times$ the joint bound over $-5$ to $20$\,dB, where the
-theoretical variance ratio at this geometry is $\kappa_{\max}=49.8$ (a $7.1\times$
-standard-deviation gap); hence the decoupled bound is optimistic and the joint bound is
-itself not attained there. For $P=3$--$5$ weak paths ($20$\,dB below the strong one,
-$M=32$, $N=8$, $N_t=1$, $N_r=8$, equally spaced along the $(\Delta\phi,\Delta\tau)$
-direction by $\Delta$), the ratio of exact $\mathrm{CRB}_\tau$ to the pairwise prediction is
-$1.03$--$1.21$ for $\Delta\ge1$ grid step but reaches $1.6\times10^{5}$ for $P=5$ at
-$\Delta=0.5$ step, so a weak cluster requires a joint FIM rather than pairwise factors.
+$\Delta u/\Delta u_{\mathrm{grid}}=0$ and $\Delta\tau=0.25$ cell, with a $20$\,dB
+strong-to-weak power ratio over SNR $-5$ to $20$\,dB, the variance ratio is
+$\kappa_{\max}=62.2$ ($7.9\times$ in standard deviation). We report
+$\rho_{\mathrm{J}}=\sqrt{\frac{1}{4}\sum_{i=1}^{4}\mathrm{RMSE}_i^{2}/
+\mathrm{CRB}_{\mathrm{J},ii}}$ and $\rho_{\mathrm{D}}$ likewise with the decoupled CRB,
+over the same four weak-path parameters $(\tau,\nu,u_r,u_t)$, RMSEs and phases; hence
+$\rho_{\mathrm{D}}/\rho_{\mathrm{J}}\le\sqrt{\kappa_{\max}}=7.9$ must hold at every SNR.
+Across $-5$ to $20$\,dB, $\rho_{\mathrm{D}}=6.0$--$15.0$, $\rho_{\mathrm{J}}=1.1$--$6.8$
+and $\rho_{\mathrm{D}}/\rho_{\mathrm{J}}=2.2$--$5.5$. At $20$\,dB the per-parameter ratios
+$(\tau,\nu,u_r,u_t)$ are $(1.49,0.95,0.93,0.84)$ against the joint bound and
+$(11.7,1.32,1.30,1.18)$ against the decoupled one (per-SNR, per-parameter values are in
+\texttt{a7\_mc\_crb.json} in the repository). The decoupled bound is thus optimistic by
+$6.0$--$15.0\times$, while the local fit meets the joint bound at high SNR and exceeds it
+by up to $6.8\times$ at low-to-mid SNR, where the $3\sigma$ start can leave the local
+basin.
+For $P=3$--$5$ weak paths ($20$\,dB below the strong one, $M=32$, $N=8$, $N_t=1$, $N_r=8$,
+equally spaced along the $(\Delta u/\Delta u_{\mathrm{grid}},\Delta\tau)$ direction by
+$\Delta$), the ratio of exact $\mathrm{CRB}_\tau$ to the pairwise prediction is
+$1.03$--$1.21$ for $\Delta\ge1$ grid step but reaches $1.6\times10^{5}$ times the pairwise
+value for $P=5$ at $\Delta=0.5$ step, so a weak cluster requires a joint FIM rather than
+pairwise factors.
 
-Table~\ref{tab:key} collects the remaining numbers. The grid-level NMSE is $0.658$ and
-stays there from $0$ to $25$\,dB, a quantisation floor that no transmit power removes; it
-is measured at $20$\,dB for three paths with offsets $(0.42,0.34)$, $(-0.38,0.30)$ and
-$(0.47,0.38)$ cell, and after refinement follows $1/\mathrm{SNR}$ down to
-$4.3\times10^{-6}$ at $25$\,dB. The blind chain (zero initialisation, six seeds, median,
-block-support $F1$ with block-norm threshold $10^{-3}$) coincides with the oracle-support
-chain above $0$\,dB and fails abruptly at $-5$\,dB with $F1=0$, so a design that must
-operate below $0$\,dB needs a detector in front of the estimator. At $M=N=64$, $G=16$
-($K=65{,}536$) the explicit dictionary would need $34$\,GB while the run peaks at
-$120$\,MiB; ADMM converges in $7$ iterations ($0.11$\,s) and refinement lowers the
-observation NMSE from $9.6\times10^{-3}$ to $1.1\times10^{-4}$ in $3.1$\,s. Against a
-continuous-domain Newtonised OMP baseline the trade-off is two-sided: the pipeline needs no
-sparsity order and is several times faster, whereas the parametric baseline is more accurate
-off the grid and at low SNR.
+Table~\ref{tab:key} collects the remaining numbers. The grid-level observation NMSE is
+$0.658$ and stays there from $0$ to $25$\,dB, a quantisation floor that no transmit power
+removes; it is measured at $20$\,dB for three paths with offsets $(0.42,0.34)$,
+$(-0.38,0.30)$ and $(0.47,0.38)$ cell, and after refinement follows $1/\mathrm{SNR}$ down
+to $4.3\times10^{-6}$ at $25$\,dB. The blind chain (zero initialisation, six seeds, median)
+uses block-support $F1$ with an absolute block $\ell_2$-norm threshold $10^{-3}$ in gain
+units; it coincides with the oracle-support chain above $0$\,dB and fails abruptly at
+$-5$\,dB with $F1=0$, so a design that must operate below $0$\,dB needs a detector in
+front of the estimator. At $M=N=64$, $G=16$ ($K=65{,}536$) the explicit dictionary would
+need $34$\,GB while the implicit run peaks at $120$\,MiB resident memory; ADMM converges
+in $7$ iterations ($0.11$\,s) and refinement lowers the observation NMSE from
+$9.6\times10^{-3}$ to $1.1\times10^{-4}$ in $3.1$\,s. Against Newtonised OMP \cite{ramasamy2014nomp}, at $20$\,dB on-grid the
+pipeline reaches NMSE $7.6\times10^{-5}$ in $0.023$\,s versus $2.6\times10^{-4}$ in
+$0.57$\,s, but off-grid it is worse ($6.1\times10^{-4}$ in $5.3$\,s versus
+$2.5\times10^{-4}$ in $0.59$\,s), and at $0$\,dB far worse ($0.51$ versus $0.024$); the
+pipeline needs no sparsity order.
 
 \begin{table}[t]
 \centering
-\caption{Key numbers. $\kappa$ and crossings are variance ratios; the two CRB rows are
-RMSE ratios $\mathrm{RMSE}/\sqrt{\mathrm{CRB}}$; storage assumes complex double precision,
-$N_r=8$, $N_t=1$, and excludes the $G\times G$ mixing matrices.}
+\caption{Key numbers. Crossings and $\kappa$ are variance ratios; the two CRB rows are
+aggregate RMSE ratios $\rho_{\mathrm{D}}$, $\rho_{\mathrm{J}}$ (same four parameters, same
+RMSEs, fixed phase); the weak-cluster row is a CRB variance ratio. Storage assumes complex
+double precision, $N_r=8$, $N_t=1$, excluding the $G\times G$ mixing matrices; $120$\,MiB is
+the peak resident memory of the implicit run, not dictionary storage.}
 \label{tab:key}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{0.56\columnwidth}p{0.36\columnwidth}}
+\begin{tabular}{p{0.58\columnwidth}p{0.34\columnwidth}}
 \toprule
 Quantity & Value \\
 \midrule
 Zero-phase crossing, 5-param (6-param) & $1.54$ ($0.81$) grid steps \\
-Fixed $N_t=N_r=8$: 5-param (6-param) & $0.69$ ($0.81$) steps \\
+Fixed $N_t=N_r=8$: $u_t$ known (5) vs estimated (6) & $0.69$ ($0.81$) steps \\
 Worst-phase crossing, 5-param (6-param) & $1.6$--$2$ ($1.0$--$1.1$) steps \\
-Decoupled CRB vs measured RMSE & $55$--$76\times$ (RMSE ratio) \\
-Joint CRB vs measured RMSE & $3$--$8\times$ (RMSE ratio) \\
-Weak cluster ($\Delta=0.5$, $P=5$) & $1.6\times10^{5}\times$ pairwise \\
-Off-grid NMSE (grid $\to$ refined, $25$\,dB) & $0.658\to4.3\times10^{-6}$ \\
+Decoupled CRB vs RMSE ($N_t=N_r=4$, fixed phase) & $6.0$--$15.0\times$ ($\rho_{\mathrm{D}}$) \\
+Joint CRB vs RMSE (same run) & $1.1$--$6.8\times$ ($\rho_{\mathrm{J}}$) \\
+$\kappa_{\max}$ at that geometry & $62.2$ ($\sqrt{\kappa_{\max}}=7.9$) \\
+Weak cluster ($\Delta=0.5$, $P=5$) & variance ratio $1.6\times10^{5}$ vs pairwise \\
+Off-grid observation NMSE (grid $\to$ refined, $25$\,dB) & $0.658\to4.3\times10^{-6}$ \\
 Blind chain: works / fails & $0$\,dB / $-5$\,dB ($F1=0$) \\
-Explicit dictionary, $M=N=64$ & $34$\,GB vs $120$\,MiB \\
+Explicit dictionary, $M=N=64$ & $34$\,GB; implicit peak RSS $120$\,MiB \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -403,18 +426,16 @@ Explicit dictionary, $M=N=64$ & $34$\,GB vs $120$\,MiB \\
 \section{Conclusion}
 \label{sec:concl}
 
-In single-station OTFS-ISAC the decoupled CRB is not a safe design rule: when a weak radar
-target shares a delay--Doppler--angle cell with a strong scatterer, a local
-maximum-likelihood fit has RMSE $55$--$76\times$ the decoupled bound and $3$--$8\times$ the
-joint bound, and the coupling factor that quantifies this is, at fixed phase, a function of
-geometry alone, crossing the $10\%$ variance threshold at $1.54$ angular grid steps at zero
-phase and $1.6$--$2$ steps at worst phase. An implicit-dictionary ADMM, fill--swap and
-trust-region refinement pipeline validates the bound without forming the dictionary and
-removes the quantisation floor. Limitations remain: all results are simulation-based (no
-measured I/Q data); the six-parameter model is a relaxed-constraint surrogate; the
-off-grid stage is a local trust-region search without a global guarantee; and a cluster of
-weak targets requires a joint FIM. The simulation code and the data behind every figure
-and table are available under the MIT licence at
+In single-station OTFS-ISAC the decoupled CRB is not a safe design rule: for a weak
+target sharing a delay--Doppler--angle cell with a strong scatterer, it underestimates the
+RMSE of a local maximum-likelihood fit by $6.0$--$15.0\times$ while the phase-matched joint
+bound is approached within $1.1$--$6.8\times$. The coupling factor is, at fixed phase,
+geometric, crossing the $10\%$ variance threshold at $1.54$ angular grid steps at zero
+phase and $1.6$--$2$ at worst phase. An implicit-dictionary ADMM, fill--swap and
+safeguarded interpolation pipeline validates the bound and removes the quantisation floor.
+Limitations: all results are simulated (no measured I/Q); the six-parameter model is a
+relaxed surrogate; off-grid refinement is local without a global or basin-size guarantee;
+weak clusters need a joint FIM. Code and data behind every figure and table are at
 \url{https://github.com/wqinmin975/CouplingAwareCRB}.
 
 \begin{thebibliography}{15}
