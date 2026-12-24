@@ -118,6 +118,10 @@ def two_path_case(snr_db, dphi, dtau, mc, seed):
     cj, cd, sing = crb_abs(paths, NR, NT, NM, NN, sigma2=s2, weak_index=1)
     sj, sd = np.sqrt(np.maximum(cj, 0)), np.sqrt(np.maximum(cd, 0))
 
+    kappa_i = {}
+    for j, nm in enumerate(("tau", "nu", "u_r", "u_t")):
+        kappa_i[nm] = (float(cj[j] / cd[j]) if (np.isfinite(cj[j]) and cd[j] > 0)
+                       else float("inf"))
     errs, n_fail = [], 0
     for _ in range(mc):
         # Gains held real: the FIM/CRB is evaluated at the same operating point
@@ -145,9 +149,19 @@ def two_path_case(snr_db, dphi, dtau, mc, seed):
     ok_d = [j for j in range(4) if np.isfinite(sd[j]) and sd[j] > 0]
     rj = float(np.sqrt(np.mean([(rmse[j] / sj[j]) ** 2 for j in ok_j]))) if ok_j else None
     rd = float(np.sqrt(np.mean([(rmse[j] / sd[j]) ** 2 for j in ok_d]))) if ok_d else None
+    # 逐 trial 的归一化误差（用于给出离散度而不只是均值）
+    per_trial_j = np.sqrt(np.mean((e[:, ok_j] / sj[ok_j]) ** 2, axis=1))
+    per_trial_d = np.sqrt(np.mean((e[:, ok_d] / sd[ok_d]) ** 2, axis=1))
+    q = lambda a, pr: float(np.quantile(a, pr))  # noqa: E731
     return dict(snr_db=snr_db, dphi=dphi, dtau=dtau, singular=bool(sing),
                 rmse=rmse.tolist(), std_joint=sj.tolist(), std_dec=sd.tolist(),
-                ratio_joint=rj, ratio_dec=rd, n_ok=int(e.shape[0]), n_fail=n_fail)
+                kappa_param=kappa_i,
+                kappa_argmax=max(kappa_i, key=lambda k: kappa_i[k]),
+                kappa_max=float(max(kappa_i.values())),
+                ratio_joint=rj, ratio_dec=rd,
+                ratio_joint_iqr=[q(per_trial_j, 0.25), q(per_trial_j, 0.75)],
+                ratio_dec_iqr=[q(per_trial_d, 0.25), q(per_trial_d, 0.75)],
+                n_ok=int(e.shape[0]), n_fail=n_fail)
 
 
 def make_figure(single, strong, coupled, separated, snrs):
