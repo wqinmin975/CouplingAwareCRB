@@ -102,7 +102,7 @@ results to `out/data/` and regenerates its figure in `out/fig/`. Random seeds ar
 ```bibtex
 @misc{wang2026couplingaware,
   title  = {Coupling-Aware {CRB} and Implicit-Dictionary Sparse Recovery for {OTFS-ISAC}},
-  author = {Wang, Qinmin and Wang, Zixin and Wang, Hongyuan and Han, Liang and Pei, Fenggui and Lin, Jingyu},
+  author = {Wang, Qinmin and Wang, Zixin and Han, Liang and Pei, Fenggui and Lin, Jingyu},
   year   = {2026},
   note   = {Simulation code and data},
   howpublished = {\url{https://github.com/wqinmin975/CouplingAwareCRB}}
