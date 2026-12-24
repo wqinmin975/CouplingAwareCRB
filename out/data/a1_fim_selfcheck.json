@@ -1,0 +1,29 @@
+{
+  "on_grid_separate": {
+    "desc": "\u4e24\u8def\u5f84\u5747\u843d\u5728\u7f51\u683c\u70b9\uff0c\u89d2\u5ea6\u5df2\u5206\u5f00",
+    "rel_err": 1.0069521394113483e-08,
+    "sym_err": 0.0,
+    "cond": 351183.47617845325,
+    "eig_min": 11.217587360496692,
+    "eig_max": 3939431.3235947085,
+    "rank_deficient": false
+  },
+  "off_grid_separate": {
+    "desc": "\u79bb\u7f51\u3001\u5c0f\u95f4\u9694\u6cc4\u6f0f",
+    "rel_err": 1.0069747929423472e-08,
+    "sym_err": 0.0,
+    "cond": 351001.64989521453,
+    "eig_min": 11.22341511980052,
+    "eig_max": 3939437.2245088797,
+    "rank_deficient": false
+  },
+  "partial_overlap": {
+    "desc": "\u89d2\u5ea6\u8fd1\u91cd\u5408\uff0cFIM \u9ad8\u5ea6\u75c5\u6001",
+    "rel_err": 1.0071133906900942e-08,
+    "sym_err": 0.0,
+    "cond": 550535.1936531046,
+    "eig_min": 7.157805200405641,
+    "eig_max": 3940623.6721365186,
+    "rank_deficient": false
+  }
+}

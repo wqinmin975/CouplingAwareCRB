@@ -1,0 +1,7 @@
+{
+  "adjoint_rel_err": 5.866292870128711e-16,
+  "matrix_element_err": 2.7465400791133423e-15,
+  "gram_err": 6.404745667978754e-15,
+  "mu_ang_cond": 1.0000000000000004,
+  "pass": true
+}

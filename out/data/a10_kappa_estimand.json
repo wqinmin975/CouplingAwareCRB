@@ -1,0 +1,42 @@
+{
+ "selfcheck": {
+  "A_analytic_vs_numeric": 5.326966809682508e-10,
+  "B_projection_vs_inverse": {
+   "realproj_vs_inverse": 6.117971009564307e-12,
+   "paper_projection_inflation": 2.5373685175503895
+  },
+  "C_nt_invariance_five": 0.9197747230065713
+ },
+ "summary": {
+  "0.0": {
+   "cross_six": 0.812,
+   "cross_five": 1.562,
+   "kmax6_at_first": 494.4,
+   "kmax5_at_first": 13755.3
+  },
+  "0.25": {
+   "cross_six": 0.875,
+   "cross_five": 1.812,
+   "kmax6_at_first": 79.4,
+   "kmax5_at_first": 57.3
+  },
+  "0.5": {
+   "cross_six": 0.562,
+   "cross_five": 1.125,
+   "kmax6_at_first": 6.0,
+   "kmax5_at_first": 5.8
+  },
+  "1.0": {
+   "cross_six": 0.688,
+   "cross_five": 0.625,
+   "kmax6_at_first": 3.7,
+   "kmax5_at_first": 4.8
+  },
+  "2.0": {
+   "cross_six": 0.125,
+   "cross_five": 0.188,
+   "kmax6_at_first": 1.1,
+   "kmax5_at_first": 1.1
+  }
+ }
+}

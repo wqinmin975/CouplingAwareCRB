@@ -1,0 +1,408 @@
+% !TEX program = pdflatex
+% =============================================================================
+%  IEEE Communications Letters (CL) 投稿版（4 页 letter）
+%  模板：IEEEtran v1.8b（\documentclass[journal]{IEEEtran}）
+%  编译： pdflatex main && pdflatex main   （在本目录下，../out/fig 可用）
+% =============================================================================
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../out/fig/}}
+
+\setlength{\emergencystretch}{2em}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.7}
+\setcounter{dbltopnumber}{3}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt}
+\setlength{\parskip}{0pt}
+\setlength{\topsep}{2pt plus 1pt}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{2}
+
+\begin{document}
+
+\title{Coupling-Aware CRB and Implicit-Dictionary\\ Sparse Recovery for OTFS-ISAC}
+
+\author{Qinmin~Wang, Zixin~Wang, Hongyuan~Wang, Liang~Han, Fenggui~Pei, and Jingyu~Lin%
+\thanks{This work was supported by the Research Fund Project of Guangdong University of
+Science and Technology under Grant No.~GKY-2025BSQDK-46. \emph{(Corresponding author:
+Jingyu Lin.)}}%
+\thanks{Q.~Wang, H.~Wang, and F.~Pei are with the School of Computer Science and
+Artificial Intelligence, Guangdong University of Science and Technology, Dongguan, China
+(e-mail: wangqinmin@gdust.edu.cn; wanghongyuan@gdust.edu.cn; fengguipei@gmail.com).
+Z.~Wang and L.~Han are with the College of Electronic and Communication Engineering,
+Tianjin Normal University, Tianjin, China (e-mail: 396514839@qq.com; hanliang@tjnu.edu.cn).
+J.~Lin is the Director and an Associate Professor with the Dongguan Xinda Integrated
+Innovation Research Institute, Dongguan, China (e-mail: linjy12@163.com).
+ORCID: Q.~Wang 0009-0006-0447-0482; Z.~Wang 0009-0006-7807-3666; H.~Wang
+0009-0007-4278-771X; L.~Han 0000-0002-8281-9794; F.~Pei 0009-0000-8357-4090; J.~Lin
+0009-0000-5524-4684.}}
+
+\markboth{IEEE Communications Letters}%
+{Wang \MakeLowercase{\textit{et al.}}: Coupling-Aware CRB and Implicit-Dictionary Sparse Recovery for OTFS-ISAC}
+
+\maketitle
+
+\begin{abstract}
+In single-station orthogonal time frequency space (OTFS) integrated sensing and communication
+(ISAC), a strong scatterer and a weak target share one delay--Doppler--angle cell, and the
+per-path Cram\'er--Rao bound (CRB) underestimates the weak target's error by up to two orders
+of magnitude. From the Schur complement of the joint Fisher information matrix, a coupling
+factor is independent of the power ratio but sensitive to geometry and relative phase, giving
+a zero-phase threshold of $1.54$ grid steps and $1.6$--$2$ steps at worst phase. An
+implicit-dictionary pipeline (block-sparse alternating direction method of multipliers,
+fill--swap repair, off-grid successive convex approximation) validates the bound.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Cram\'er--Rao bound (CRB), integrated sensing and communication (ISAC), orthogonal time
+frequency space (OTFS), off-grid estimation, sparse recovery, super-resolution.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Orthogonal time frequency space (OTFS) modulation places information on the delay--Doppler
+(DD) plane, where a doubly dispersive channel becomes quasi-static and sparse
+\cite{hadani2017,wei2021}. The same sparsity underpins OTFS integrated sensing and
+communication (ISAC): the DD-domain response of a scene is a small set of specular paths,
+and estimating their delays, Doppler shifts, angles and complex gains serves demodulation
+and radar imaging at once \cite{raviteja2019,keskin2024mimootfs,wu2025variational,jafri2025sparse}.
+On the sensing side the Cram\'er--Rao bound (CRB) has become the standard design metric
+\cite{liu2022crb}, and closed-form CRBs have been derived for fractional delay and Doppler
+in co-located OTFS-ISAC \cite{wang2026fractional}. These bounds treat each path in
+isolation: the Fisher information coupling among paths is dropped, an approximation that is
+exact only for orthogonal paths and that a dense scene violates. Grid-based sparse recovery
+\cite{raviteja2019,zhang2024sbl} is the dominant estimator, and a dictionary over
+$G\times M\times N$ atoms is never formed in practice because it is too large.
+
+The omission matters most in a vehicular scene. Consider an urban link in which the facade
+echo of a truck returns $20$--$30$\,dB above the echo of a $0.3$\,m drone at the same range,
+with the two separated by a fraction of a delay cell and a few degrees of bearing. The weak
+target is not merely noisy: its parameters become nearly unidentifiable, and a per-path CRB,
+which silently assumes the strong scatterer to be known, misleads receiver design by up to
+two orders of magnitude. The problem is invisible to accuracy plots because the strong path
+dominates the error metric. At the same time, the grid carries an irreducible quantisation
+error, and an explicit dictionary for $M=N=256$, $G=16$ would hold $10^6$ atoms and require
+$16$\,TB, so the operator must stay implicit.
+
+This letter makes three claims, each stated with its number. \emph{(i)~A coupled bound
+that is computable at full size}: we form the joint Fisher information matrix (FIM) of a
+two-path OTFS-ISAC model with transmit and receive uniform linear arrays and evaluate the
+marginal information of the weak path by an orthogonal-projection Schur complement, stable
+when the strong-path block is ill-conditioned. \emph{(ii)~The coupling factor is geometric
+up to one phase}: $\kappa_i=[S_W^{-1}]_{ii}/[F_{22}^{-1}]_{ii}$ is independent of both path
+amplitudes (verified to $10^{-9}$ over a $50$\,dB power range) and depends on the geometry
+and on the relative phase of the two gains; at zero phase the factor crosses the $10\%$
+variance threshold at $1.54$ angular grid steps for the five-parameter model the estimator
+recovers ( $0.81$ for the six-parameter model), rising to $1.6$--$2$ steps at the worst
+phase. \emph{(iii)~An implicit-dictionary pipeline whose dictionary is not built}: closed-form
+block-sparse ADMM updates at $O(N_rMN\log MN+G^2MN)$ per iteration, a monotone fill--swap
+support repair, and successive convex approximation (SCA) off-grid refinement. The bound is
+then checked against measurement, including where it does not hold: in the strongly coupled
+regime the decoupled CRB is optimistic by $55$--$76\times$ and the joint CRB itself by
+$3$--$8\times$.
+
+\section{Signal Model and Coupled FIM}
+\label{sec:model}
+
+A monostatic transceiver with co-located half-wavelength transmit and receive uniform linear
+arrays of $N_t$ and $N_r$ elements sends $M$-subcarrier OTFS frames with $N$ Doppler bins;
+orthogonal pilots across the transmit elements make the departure direction identifiable.
+After DD-domain matched filtering, the pilot response of $P$ paths is
+\begin{equation}
+\begin{split}
+\mu[t,r,m,n]=\sum_{p=1}^{P}&g_p\,a_t(u_{t,p},t)\,a_r(u_{r,p},r)\\
+&\times D_M(m-\tau_p)\,D_N(n-\nu_p),
+\end{split}
+\label{eq:mu}
+\end{equation}
+where $g_p\in\mathbb{C}$ is the complex gain, $\tau_p,\nu_p$ are delay and Doppler in grid
+units, $a_t(u,\ell)=a_r(u,\ell)=\exp(j\pi \ell u)$ are the steering vectors, and
+$D_K(x)=\frac{1}{K}\sum_{k=0}^{K-1}e^{j2\pi kx/K}$ is the normalised Dirichlet kernel. The
+spatial frequencies are $u_{t,p}=d_t\sin\vartheta_p/\lambda$ and
+$u_{r,p}=d_r\sin\vartheta_p/\lambda$; they are carried as two parameters because they are
+estimated from different apertures, and the unconstrained parameterisation gives the weaker
+(larger-variance) bound, the safe side for a design rule. The observation is
+$\mathbf y=\boldsymbol\mu+\mathbf n$, $\mathbf n\sim\mathcal{CN}(0,\sigma^2\mathbf I)$, of
+dimension $N_{\mathrm{obs}}=N_tN_rMN$.
+
+For path $p$ let
+$\boldsymbol\eta_p=[\tau_p,\nu_p,u_{r,p},u_{t,p},\mathrm{Re}\,g_p,\mathrm{Im}\,g_p]^{\top}$
+and stack $\boldsymbol\eta=[\boldsymbol\eta_1^{\top},\boldsymbol\eta_2^{\top}]^{\top}$;
+the first four entries are geometric ($\boldsymbol\gamma_p$) and the last two are the gain
+($\boldsymbol\rho_p$). With $J=\partial\boldsymbol\mu/\partial\boldsymbol\eta$, the FIM is
+$F=(2/\sigma^{2})\,\mathrm{Re}\{J^{\mathsf H}J\}\in\mathbb{R}^{12\times12}$. Splitting the
+strong path $\mathcal S$ (block 1) from the weak path $\mathcal W$ (block 2), the marginal
+information of $\mathcal W$ is the Schur complement
+\begin{equation}
+S_W=F_{22}-F_{12}^{\top}F_{11}^{-1}F_{12},
+\label{eq:schur}
+\end{equation}
+giving $\mathrm{CRB}_{\mathrm{joint}}=S_W^{-1}$, whereas the \emph{decoupled} CRB
+$\mathrm{CRB}_{\mathrm{dec}}=F_{22}^{-1}$ treats the strong path as perfectly known. The
+coupling factor is
+$\kappa_i=[S_W^{-1}]_{ii}/[F_{22}^{-1}]_{ii}\ge1$, and we report
+$\kappa_{\max}=\max_{i\le6}\kappa_i$, because a target is undetectable as soon as one of
+its parameters is unidentifiable. For overlapping paths $F_{11}$ has condition number
+$3.5\times10^{5}$--$5.5\times10^{5}$ and $F_{12}^{\top}F_{11}^{-1}F_{12}$ subtracts nearly
+equal matrices; the observed result was negative eigenvalues. We therefore never invert
+$F_{11}$: with $Q_1$ an orthonormal basis of the effective column space of $J_1$ (singular
+values below $10^{-10}\sigma_{\max}$ discarded) and
+$R_2=J_2-Q_1(Q_1^{\mathsf H}J_2)$, one has
+\begin{equation}
+S_W=\frac{2}{\sigma^{2}}\,\mathrm{Re}\{R_2^{\mathsf H}R_2\},
+\label{eq:Sproj}
+\end{equation}
+real symmetric and positive semidefinite by construction. The pair is declared
+unidentifiable, $\kappa=\infty$, when
+$\lambda_{\min}(S_W)<10^{-9}\lambda_{\max}(F_{22})$, a rank test rather than a physical
+threshold.
+
+\begin{quote}\small
+\textbf{Proposition 1 (scaling invariance).} \textit{With
+$g_p=|g_p|e^{j\phi_p}$ and $\boldsymbol\eta_p=(\boldsymbol\gamma_p^{\top},
+\boldsymbol\rho_p^{\top})^{\top}$, $\gamma_p\in\mathbb{R}^{4}$,
+$\rho_p\in\mathbb{R}^{2}$, the factor $\kappa_i=[S_W^{-1}]_{ii}/[F_{22}^{-1}]_{ii}$ depends neither on $|g_1|$ nor on
+$|g_2|$: it is a function of the geometry and relative phase of the two paths.}
+\end{quote}
+
+\noindent The proof is three lines. Each $|g_p|$ enters the geometric block squared, the
+geometric--gain cross block linearly and the gain block not at all, so with
+$D_p=\mathrm{diag}(|g_p|\mathbf I_4,\mathbf I_2)$ the FIM is the diagonal congruence
+$F_{pp}=D_pF_{pp}^{0}D_p$, $F_{12}=D_1F_{12}^{0}D_2$ of a gain-free matrix; hence
+$S_W=D_2S_W^{0}D_2$, and $[D^{-1}AD^{-1}]_{ii}=A_{ii}/d_i^{2}$ cancels the scaling in the
+ratio $\kappa_i$. The phase survives because it rotates the geometric--gain cross blocks
+instead of scaling them. Numerically, sweeping the power difference from $-10$ to
+$+40$\,dB, including the role swap of the two paths, leaves $\kappa_{\max}=3.6139$ constant
+to relative $10^{-15}$; a table of $\kappa$ against power would be vacuous, and the correct
+abscissae are geometry and, separately, relative phase.
+
+Three regimes appear in Fig.~\ref{fig:kappa}. Coincident paths (same DD cell and zero phase)
+make $F$ rank deficient and $\kappa\to\infty$; near coincidence $\kappa$ decays steeply;
+separated paths give $\kappa\to1$. With coincident angles and varying delay only,
+$\kappa_{\max}=143.5$ at $\Delta\tau=0.2$ cell, $6.4$ at $0.5$ and $1.1$ at $2.0$, with a
+non-monotone rise at exactly one cell, where the weak-path Doppler derivative loses
+orthogonality to the strong atom. The threshold $\kappa_{\max}=1.1$ is the point at which
+the decoupled CRB is accurate to $10\%$ in variance ($4.9\%$ in standard deviation), a
+reporting convention rather than a physical constant. Its crossing depends on the
+parameter set: $1.54$ angular grid steps at $\Delta\tau=0$ ($1.78$ at $\Delta\tau=0.3$) for
+the five-parameter set $(\tau,\nu,u_r,g)$ that $N_t=1$ supports, and $0.81$ for the
+six-parameter set with $N_t=N_r=8$; estimating the transmit direction halves the required
+separation because the marginal information is spread over more nuisance directions. The
+relative phase shifts the crossing outward: at the worst phase the five-parameter curve
+reaches $\kappa_{\max}=1.1$ only between $1.6$ and $2$ steps (at one step it still reads
+$1.5$--$7.1$), while the six-parameter one moves to $1.0$--$1.1$. \textbf{The value $1.54$
+is a zero-phase figure, not an unknown-phase guarantee}; at a fixed geometry the phase
+alone moves $\kappa_{\max}$ between $5.1$ and $69.7$, so a design that cannot estimate the
+phase must read the shaded envelope of Fig.~\ref{fig:kappa}, whereas a receiver holding a
+coarse gain estimate from the first ADMM solve can evaluate $\kappa$ at that phase.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{a2_kappa_vs_angle.pdf}
+\caption{Coupling factor $\kappa_{\max}$ versus angular separation in grid steps
+($\Delta\phi$ in units of $1/G$) for delay separations $\Delta\tau=0,0.25,0.5,1,2$ cells.
+Solid: five-parameter set $(\tau,\nu,u_r)$ ($N_t=1$), threshold $1.54$ steps. Dashed:
+six-parameter set ($N_t=N_r=8$), threshold $0.81$. Light bands: envelope over the relative
+phase $[0,2\pi)$ on the two closest-delay curves. Horizontal dotted line:
+$\kappa_{\max}=1.1$, the $10\%$ variance-accuracy threshold.}
+\label{fig:kappa}
+\end{figure}
+
+\section{Implicit-Dictionary Recovery}
+\label{sec:algo}
+
+Collecting all atoms of \eqref{eq:mu} on a grid $(g,m,n)\mapsto(u_g,m,n)$ gives
+$\Phi\in\mathbb{C}^{N_{\mathrm{obs}}\times K}$, $K=GMN$; at $M=N=256$, $G=16$,
+$K=1{,}048{,}576$ and $\Phi$ alone needs $16$\,TB. Because every atom is a shift of one DD
+kernel, $Ax=\mathcal F^{-1}\{H_f\odot A_rX_f\}$, i.e.\ one 2-D FFT, an angular mixing and an
+inverse FFT, and the Gram operator is block-diagonal in the DFT domain,
+$[A^{\mathsf H}A]_f=|H_f|^{2}M_{\mathrm{ang}}$ with $|H_f|\equiv1$ and
+$M_{\mathrm{ang}}=A_r^{\mathsf H}A_r$.
+
+We solve $\min_x \tfrac12\|y-Ax\|_2^{2}+\lambda\sum_{m,n}\|x_{:mn}\|_2$, where the
+$\ell_{2,1}$ penalty groups the $G$ angular atoms of each DD cell. With the ADMM splitting
+$Ax=z$ and scaled dual $u$, the $x$-update $(A^{\mathsf H}A+\rho I)x=A^{\mathsf H}y+\rho(z-u)$
+is block-diagonal in the DFT domain with blocks $|H_f|^{2}M_{\mathrm{ang}}+\rho I_G$,
+inverted once and reused; the $z$-update is block soft-thresholding
+$z_{:mn}=\mathrm{soft}(x_{:mn}+u_{:mn},\lambda/\rho)$ (note the $+u$ sign, whose reversal
+diverges) \cite{boyd2011}. The per-iteration cost is
+$O(N_rMN\log MN+G^{2}MN)$ with the $O(G^{3}MN)$ factorisation paid once, and memory
+$O(G^{2}MN)$, both independent of $K$; the $K$-independence is the sense in which the
+dictionary is never materialised.
+
+The $\ell_{2,1}$ solution is biased, and support defects under a large $\lambda$ or a grid
+mismatch are repaired by two greedy moves, \emph{add} and \emph{swap}, each accepted only
+if it strictly lowers the residual by more than $\mathrm{pen}=k\sigma^{2}G$ with $k=4$
+(the noise energy a $G$-gain block absorbs). Since
+$\Phi_b^{\mathsf H}\Phi_b=\|h\|^{2}M_{\mathrm{ang}}$ independently of the cell $b$, all
+$MN$ candidate gains follow from one adjoint FFT, the residual decrease being
+$\Delta_b=u_b^{\mathsf H}M_{\mathrm{ang}}^{-1}u_b/\|h\|^{2}$. Off-grid parameters are then
+refined by block-coordinate SCA on the profile cost
+$f_b(p)=\|r_b-g_b(p)\varphi_b(p)\|_2^{2}$ with the gain eliminated in closed form: sample
+$f(p-h),f(p),f(p+h)$, take the parabola vertex clipped to $0.2$ cell, and backtrack
+$(h_0=0.05$ cell, at most four halvings) unless $f$ decreases. The three-point parabola is
+not a strict majoriser, so the method is an SCA step safeguarded by a trust region
+\cite{razaviyayn2014}. A three-layer statement is all that is available: for a fixed
+support ADMM converges convexly; fill--swap terminates with a non-increasing residual but
+is greedy and need not find the optimal support; SCA converges to a first-order stationary
+point with a finite basin of attraction, measured as $100\%$ correction for initial offsets
+up to $0.3$ cell and $67\%$ beyond $0.6$ cell.
+
+\section{Numerical Results}
+\label{sec:num}
+
+The bound studies use $M=32$, $N=8$, $N_r=N_t=8$ ($N_{\mathrm{obs}}=K=2048$); the estimator
+studies use $M=N=16$, $N_r=8$, $N_t=1$, $G=8$ ($K=2048$), and the CRB-tightness run uses
+$M=N=8$, $N_r=N_t=4$ with $60$--$400$ Monte-Carlo trials. The analytic FIM agrees with a
+central-difference FIM to $1.0\times10^{-8}$, the implicit operator matches its explicit
+matrix to $2.7\times10^{-15}$, and ADMM agrees with an independent FISTA solution to
+$1.8\times10^{-16}$.
+
+Fig.~\ref{fig:kappa} carries the bound result: the $1.54$-step crossing is the operative
+zero-phase threshold, the solid--dashed gap is the price of estimating $u_t$, and the
+shaded bands give the unknown-phase envelope. Table~\ref{tab:key} collects the remaining
+numbers. Two rows qualify the bound itself. In the strongly coupled geometry
+($\Delta\phi=0$, $\Delta\tau=0.25$), the normalized RMSE of a local maximum-likelihood fit
+is $55$--$76\times$ the decoupled prediction, and $3$--$8\times$ the \emph{joint} CRB:
+the joint bound is a lower bound with a detection threshold, and the decoupled one must
+not be quoted there. For $P=3$--$5$ weak paths the pairwise rule is accurate to $21\%$ when
+the weak paths are at least one grid step apart, but fails by up to $1.6\times10^{5}$ for a
+half-step cluster, so a weak cluster requires a joint FIM rather than pairwise factors.
+
+\begin{table}[t]
+\centering
+\caption{Key numbers of the bound and the pipeline.}
+\label{tab:key}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{0.53\columnwidth}p{0.39\columnwidth}}
+\toprule
+Quantity & Value \\
+\midrule
+Zero-phase crossing, 5-param (6-param) & $1.54$ ($0.81$) grid steps \\
+Worst-phase crossing, 5-param (6-param) & $1.6$--$2$ ($1.0$--$1.1$) steps \\
+Decoupled CRB optimism, strong coupling & $55$--$76\times$ \\
+Joint CRB optimism, same geometry & $3$--$8\times$ \\
+Weak cluster ($\Delta=0.5$ step, $P=5$) & $1.6\times10^{5}\times$ vs pairwise \\
+Off-grid NMSE (grid $\to$ SCA, $25$\,dB) & $0.658\to4.3\times10^{-6}$ \\
+Blind chain: works / fails & $0$\,dB / $-5$\,dB (F1 $=0$) \\
+Dictionary storage, $M=N=64$ ($K=65{,}536$) & $120$\,MiB vs $34$\,GB explicit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the pipeline, the grid-level NMSE is $0.658$ and stays there from $0$ to $25$\,dB, a
+quantisation floor that no transmit power removes; after SCA it follows $1/\mathrm{SNR}$
+down to $4.3\times10^{-6}$ at $25$\,dB. The blind chain, started from zero, coincides with
+the oracle-support chain to $1\%$ above $0$\,dB and fails abruptly at $-5$\,dB, so a design
+that must operate below $0$\,dB needs a detector in front of the estimator. At
+$M=N=64$, $G=16$ ($K=65{,}536$) the explicit dictionary would need $34$\,GB while the run
+peaks at $120$\,MiB; ADMM converges in $7$ iterations ($0.11$\,s) and SCA lowers the
+observation NMSE from $9.6\times10^{-3}$ to $1.1\times10^{-4}$ in $3.1$\,s. Against a
+continuous-domain Newtonised OMP baseline the trade-off is two-sided: the pipeline needs no
+sparsity order and is several times faster, whereas the parametric baseline is more accurate
+off the grid and at low SNR.
+
+\section{Conclusion}
+\label{sec:concl}
+
+In single-station OTFS-ISAC the decoupled CRB is not a safe design rule: when a weak radar
+target shares a delay--Doppler--angle cell with a strong scatterer the bound is optimistic
+by up to $76\times$, and the coupling factor that quantifies this is provably a function of
+geometry and relative phase alone, crossing the $10\%$ variance threshold at $1.54$ grid
+steps at zero phase and $1.6$--$2$ steps at worst phase. An implicit-dictionary ADMM,
+fill--swap and SCA pipeline validates the bound without forming the dictionary and removes
+the quantisation floor, with a blind-chain threshold at $0$\,dB and a finite off-grid basin
+of attraction. Testing on measured I/Q data and extending the pairwise rule to clustered
+weak targets are left for future work. The simulation code and the data behind every figure
+and table are available under the MIT licence at
+\url{https://github.com/wqinmin975/CouplingAwareCRB}.
+
+\begin{thebibliography}{15}
+
+\bibitem{hadani2017}
+R.~Hadani \emph{et al.}, ``Orthogonal time frequency space modulation,'' in \emph{Proc. IEEE
+Wireless Commun. Netw. Conf. (WCNC)}, 2017.
+
+\bibitem{wei2021}
+Z.~Wei, W.~Yuan, S.~Li, J.~Yuan, and D.~W. K. Ng, ``Orthogonal time-frequency space
+modulation: A promising next-generation waveform,'' \emph{IEEE Wireless Commun.}, vol.~28,
+no.~4, pp.~136--144, 2021.
+
+\bibitem{raviteja2019}
+P.~Raviteja, K.~T. Phan, and Y.~Hong, ``Embedded pilot-aided channel estimation for OTFS in
+delay--Doppler channels,'' \emph{IEEE Trans. Veh. Technol.}, vol.~68, no.~5, pp.~4906--4917,
+2019.
+
+\bibitem{keskin2024mimootfs}
+M.~F. Keskin, C.~Marcus, O.~Eriksson, A.~Alvarado, J.~Widmer, and H.~Wymeersch, ``Integrated
+sensing and communications with MIMO-OTFS: ISI/ICI exploitation and delay--Doppler
+multiplexing,'' \emph{IEEE Trans. Wireless Commun.}, vol.~23, no.~8, pp.~10229--10246, 2024.
+
+\bibitem{wu2025variational}
+N.~Wu, H.~Li, D.~He, A.~Nallanathan, and T.~Q. S. Quek, ``Integrated sensing and
+communication receiver design for OTFS-based MIMO system: A unified variational inference
+framework,'' \emph{IEEE J. Sel. Areas Commun.}, vol.~43, no.~4, pp.~1339--1353, 2025.
+
+\bibitem{jafri2025sparse}
+M.~Jafri, S.~Srivastava, and A.~K. Jagannatham, ``Sparse target parameter and channel
+estimation in mmWave MIMO OTFS-aided integrated sensing and communication systems,''
+\emph{IEEE Trans. Commun.}, vol.~73, no.~2, pp.~1320--1335, 2025.
+
+\bibitem{liu2022crb}
+F.~Liu, Y.-F. Liu, A.~Li, C.~Masouros, and Y.~C. Eldar, ``Cram\'er--Rao bound optimization
+for joint radar--communication beamforming,'' \emph{IEEE Trans. Signal Process.}, vol.~70,
+pp.~240--253, 2022.
+
+\bibitem{wang2026fractional}
+J.~Wang, C.~Li, N.~Zhang, and J.~Yang, ``Fractional parameter estimation and Cram\'er--Rao
+bound for OTFS-based ISAC systems,'' \emph{IEEE Trans. Veh. Technol.}, vol.~75, no.~5,
+pp.~8747--8752, 2026.
+
+\bibitem{zhang2024sbl}
+Y.~Zhang, Q.~Zhang, C.~He, L.~Jing, T.~Zheng, and C.~Yuen, ``Sparse Bayesian learning
+approach for OTFS channel estimation with fractional Doppler,'' \emph{IEEE Trans. Veh.
+Technol.}, vol.~73, no.~11, pp.~16846--16860, 2024.
+
+\bibitem{bhaskar2013}
+B.~N. Bhaskar, G.~Tang, and B.~Recht, ``Atomic norm denoising with applications to line
+spectral estimation,'' \emph{IEEE Trans. Signal Process.}, vol.~61, no.~23, pp.~5987--5999,
+2013.
+
+\bibitem{ramasamy2014nomp}
+D.~Ramasamy, S.~Venkateswaran, and U.~Madhow, ``Compressive parameter estimation in AWGN,''
+\emph{IEEE Trans. Signal Process.}, vol.~62, no.~8, pp.~2012--2027, 2014.
+
+\bibitem{shan2024grid}
+Y.~Shan, F.~Wang, Y.~Hao, J.~Yuan, J.~Hua, and Y.~Xin, ``Off-grid channel estimation using
+grid evolution for OTFS systems,'' \emph{IEEE Trans. Wireless Commun.}, vol.~23, no.~8,
+pp.~9549--9565, 2024.
+
+\bibitem{kay1993}
+S.~M. Kay, \emph{Fundamentals of Statistical Signal Processing: Estimation Theory}.
+Englewood Cliffs, NJ, USA: Prentice-Hall, 1993.
+
+\bibitem{boyd2011}
+S.~Boyd, N.~Parikh, E.~Chu, B.~Peleato, and J.~Eckstein, ``Distributed optimization and
+statistical learning via the alternating direction method of multipliers,'' \emph{Found.
+Trends Mach. Learn.}, vol.~3, no.~1, pp.~1--122, 2011.
+
+\bibitem{razaviyayn2014}
+M.~Razaviyayn, ``Successive convex approximation: Analysis and applications,'' Ph.D.
+dissertation, Univ. Minnesota, Minneapolis, MN, USA, 2014.
+
+\end{thebibliography}
+
+\end{document}
