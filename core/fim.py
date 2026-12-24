@@ -233,3 +233,23 @@ def two_path_config(dphi, dtau=0.0, dnu=0.0, dtheta=None, dG_dB=20.0,
         dict(tau=0.0 + dtau, nu=0.0 + dnu, phi=float(dphi),
              theta=float(dtheta), g=g_weak),
     ]
+
+def crb_abs_keys(paths, nr, nt, M, N, keys=("tau", "nu", "phi"),
+                 sigma2=1.0, weak_index=-1, jitter_rel=1e-12):
+    """同 crb_abs，但参数集可指定（Nt=1 时 theta 不可辨识，必须用 3 几何 + 2 增益）。"""
+    idx = weak_index % len(paths)
+    m = len(keys) + 2
+    base = idx * m
+    J = build_jacobian_keys(paths, nr, nt, M, N, keys)
+    F = fim_from_jacobian(J, sigma2)
+    F22 = F[base:base + m, base:base + m]
+    JR = real_jacobian(J)
+    S = schur_real(JR[:, :base], JR[:, base:base + m], sigma2)
+    eigS = np.linalg.eigvalsh(S)
+    scale = max(abs(np.linalg.eigvalsh(F22)[-1]), 1e-30)
+    singular = bool(eigS[0] < 1e-9 * scale)
+    cd = np.diag(cramer_rao(F22, jitter_rel)[0]).real.copy()
+    if singular:
+        return np.full(m, np.inf), cd, True
+    cj = np.diag(cramer_rao(S, jitter_rel)[0]).real.copy()
+    return cj, cd, False
